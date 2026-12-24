@@ -59,6 +59,101 @@
   --r:14px;
 }
 
+/* ---------- Normal (Light) Mode Override (Print handout always stays white) ---------- */
+html.light{
+  color-scheme:light;
+  --bg:#F1F5F9;
+  --surface:#FFFFFF;
+  --surface-2:#F1F5F9;
+  --surface-3:#E2E8F0;
+  --ink:#0F172A;
+  --ink-2:#334155;
+  --muted:#475569;
+  --line:#CBD5E1;
+  --line-2:#94A3B8;
+
+  --accent:#0284C7;
+  --accent-ink:#FFFFFF;
+  --accent-hover:#0369A1;
+  --sky:#0284C7;
+  --sky-soft:rgba(2,132,199,.12);
+  --sky-line:rgba(2,132,199,.36);
+
+  --plaque:#D97706;
+  --plaque-line:#B45309;
+  --plaque-soft:rgba(245,158,11,.15);
+  --plaque-1:#FEF3C7;
+
+  --bleed:#DC2626;
+  --bleed-soft:rgba(220,38,38,.12);
+
+  --ok:#059669;
+  --ok-soft:rgba(16,185,129,.14);
+  --warn:#D97706;
+  --warn-soft:rgba(245,158,11,.16);
+  --orange:#EA580C;
+  --orange-soft:rgba(249,115,22,.14);
+  --bad:#DC2626;
+  --bad-soft:rgba(239,68,68,.12);
+
+  --seg:#F1F5F9;
+  --seg-hover:#E0F2FE;
+  --seg-line:#94A3B8;
+  --plate:#E2E8F0;
+  --plate-line:#CBD5E1;
+  --shadow:0 2px 10px rgba(15,23,42,.08), 0 1px 3px rgba(15,23,42,.06);
+}
+html.light .topbar{background:rgba(255,255,255,.94);box-shadow:0 1px 0 var(--line)}
+html.light .tab[aria-selected="true"]{background:rgba(2,132,199,.08)}
+html.light .btn[data-armed]{color:#B91C1C}
+html.light .tool[aria-pressed="true"].tool-p{color:#92400E}
+html.light .tool[aria-pressed="true"].tool-b{color:#B91C1C}
+html.light .tile[data-band="ok"] .pill,html.light .tile[data-band="ok"] .big,html.light .stage-ok .stage-pill{color:#047857}
+html.light .tile[data-band="warn"] .pill,html.light .tile[data-band="warn"] .big,html.light .stage-warn .stage-pill{color:#B45309}
+html.light .tile[data-band="bad"] .pill,html.light .tile[data-band="bad"] .big,html.light .stage-bad .stage-pill{color:#B91C1C}
+html.light .stage-orange .stage-pill{color:#C2410C}
+html.light .meter i{background:rgba(15,23,42,.35)}
+html.light .tooth{background:#F8FAFC}
+html.light .tooth:hover{background:#F1F5F9}
+html.light .seg.p1 path{fill:#FEF08A;stroke:#D97706}
+html.light .seg.p1 .pcode{fill:#78350F}
+html.light .seg.p2 path{fill:#F59E0B;stroke:#B45309}
+html.light .seg .bdot{stroke:#FFFFFF}
+html.light input:checked + .switch::after{background:#FFFFFF}
+html.light .addon-chip:has(input:checked),html.light .bb[aria-pressed="true"],html.light .edu-vtab[aria-pressed="true"],html.light .stage-cmp-btn[aria-pressed="true"]{color:#0369A1}
+html.light .edu-cmp-banner{background:rgba(2,132,199,.10);border-color:rgba(2,132,199,.35);color:#0C4A6E}
+html.light .bpe-warn strong{color:#0C4A6E}
+html.light .ref-card{background:var(--surface)}
+html.light .ref-table th{background:#F1F5F9}
+html.light .code-pill{background:#F1F5F9;color:#1E293B;border-color:#CBD5E1;box-shadow:none}
+html.light .code-pill.bpe-1{background:#ECFDF5;color:#047857;border-color:#6EE7B7}
+html.light .code-pill.bpe-2{background:#FFFBEB;color:#B45309;border-color:#FCD34D}
+html.light .code-pill.bpe-3{background:#FFF7ED;color:#C2410C;border-color:#FDBA74}
+html.light .code-pill.bpe-4{background:#FEF2F2;color:#B91C1C;border-color:#FCA5A5}
+html.light .code-pill.bpe-star{background:#F0F9FF;color:#0369A1;border-color:#7DD3FC}
+html.light .bsp-col-title{background:#F1F5F9}
+html.light .bsp-item{box-shadow:0 1px 4px rgba(15,23,42,.06)}
+html.light .bsp-item[data-st="I"] .mono,html.light .bsp-item[data-gr="A"] .mono{color:#047857}
+html.light .bsp-item[data-st="II"] .mono,html.light .bsp-item[data-gr="B"] .mono{color:#B45309}
+html.light .bsp-item[data-st="III"] .mono{color:#C2410C}
+html.light .bsp-item[data-st="IV"] .mono,html.light .bsp-item[data-gr="C"] .mono{color:#B91C1C}
+html.light .bsp-item.hi{box-shadow:0 0 0 2px var(--accent), 0 4px 14px rgba(15,23,42,.12)}
+html.light .s3-step{box-shadow:0 1px 4px rgba(15,23,42,.06)}
+html.light .s3-pill{background:rgba(255,255,255,.85);border-color:var(--line-2);color:var(--ink)}
+html.light .s3-gate{background:rgba(255,255,255,.85)}
+html.light .s3-step.s3-1 .s3-head span:last-child{color:#0369A1!important}
+html.light .s3-step.s3-2 .s3-head span:last-child{color:#B45309!important}
+html.light .s3-step.s3-3 .s3-head span:last-child{color:#C2410C!important}
+html.light .s3-step.s3-4 .s3-head span:last-child{color:#047857!important}
+html.light .po-note{color:#92400E}
+html.light .map-scroll{background:#E2E8F0}
+html.light .edu-overlay,html.light .priv-overlay,html.light .print-overlay{background:rgba(15,23,42,.58)}
+html.light .edu-fig{background:#050911}
+html.light .theme-btn .sun-ico{display:none}
+html.light .theme-btn .moon-ico{display:block}
+.theme-btn .sun-ico{display:block}
+.theme-btn .moon-ico{display:none}
+
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
@@ -196,6 +291,8 @@ main{padding-block:0 36px}
 .sw-p1{background:var(--plaque-1);box-shadow:inset 0 0 0 1.5px var(--plaque)}
 .sw-b{background:var(--bleed)}
 .sw-e{border:2px solid var(--muted)}
+.sw-dark{box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.55)}
+html.light .sw-dark{box-shadow:inset 0 0 0 1.2px rgba(15,23,42,.45)}
 
 /* Top Metrics Horizontal Row */
 .metrics-row{
@@ -465,7 +562,7 @@ textarea:focus{border-color:var(--accent);outline:none}
 /* ---------- TAB 3: Interdental Size Guide ---------- */
 #panel-interdental .panel-head{margin-bottom:10px}
 .tepe-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
-.map-card{padding:12px 14px;position:relative}
+.map-card{padding:14px 15px;position:relative}
 .brushbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:8px}
 .bb-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-right:4px}
 .bb{
@@ -487,8 +584,8 @@ textarea:focus{border-color:var(--accent);outline:none}
   padding:6px;
 }
 .map-inner{
-  min-width:500px;
-  max-width:max(500px,min(650px,calc((100vh - 285px) * 16 / 9)));
+  min-width:620px;
+  max-width:calc(50% + 325px);
   margin:0 auto;
 }
 .map-card > .hint{margin:6px 0 0;text-align:center}
@@ -760,10 +857,15 @@ body.modal-open{overflow:hidden}
 .ho-intro{margin-top:6px;background:#f4f8fc;border:1px solid #d3dfeb;border-radius:6px;padding:6px 10px;font-size:10.5px;color:#14304d;line-height:1.38}
 .ho-intro strong{color:#0e2a47}
 .ho-two{display:grid;grid-template-columns:.85fr 1.15fr;gap:10px;margin-top:6px}
+.ho-arch-row{display:grid;grid-template-columns:168px minmax(0,1fr);gap:10px;align-items:center;margin-top:4px}
+.ho-brushes-side{border:1px solid #dbe4ee;border-radius:6px;padding:6px 8px;background:#f8fbff;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.ho-brushes-side h3{margin:0 0 4px;font-size:10.8px;color:#0e2a47}
+.ho-instr-box{margin-top:6px;padding-top:5px;border-top:1px solid #e2e8f0}
+.ho-list-2col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;padding-left:14px}
 .ho-four{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .ho-plate{border:1px solid #d3dfeb;border-radius:5px;overflow:hidden;background:#f6f9fc}
 .ho-plate.ho-plate-white{background:#ffffff;border-color:#dbe4ee}
-.ho-plate.ho-plate-arch{max-width:525px;margin:0 auto}
+.ho-plate.ho-plate-arch{width:100%;max-width:490px;margin:0 auto}
 .ho-plate svg{display:block;width:100%;height:auto}
 .ho-cap{font-weight:700;font-size:10.5px;margin:3px 0 0!important;text-align:center}
 .po-select{
@@ -835,7 +937,261 @@ body.modal-open{overflow:hidden}
 .priv-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .priv-list{margin:0;padding-left:18px;display:grid;gap:7px;font-size:13.5px;color:var(--ink-2);line-height:1.45}
 .priv-list strong{color:var(--ink)}
+.src-list{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.src-item{
+  padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.4;color:var(--ink-2);
+}
+.src-item strong{color:var(--ink);font-size:13.5px}
+.src-item a{color:var(--accent);font-weight:600;text-decoration:underline;word-break:break-word;align-self:flex-start}
+.src-item a:hover{color:var(--accent-hover)}
+.src-note{margin:0;font-size:12px;color:var(--muted);line-height:1.4}
+.info-btn{width:36px;height:36px;padding:0;border-radius:9px;display:inline-flex;align-items:center;justify-content:center}
 .footer-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+
+/* ---------- Apple-inspired OLED Glossy Glass Polish (Print handout untouched) ---------- */
+.card,.tile,.ref-card,.stage-card,.map-card,.notes,.work{
+  position:relative;
+  background:linear-gradient(160deg,rgba(22,40,74,.72) 0%,rgba(10,20,38,.88) 55%,rgba(7,14,27,.94) 100%);
+  backdrop-filter:blur(18px) saturate(145%);
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+  border:1px solid rgba(148,184,235,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(255,255,255,.03), 0 10px 30px rgba(0,0,0,.48);
+  transition:border-color .2s ease, box-shadow .22s ease, transform .18s ease;
+}
+.card:hover{border-color:rgba(125,211,252,.28)}
+.ref-card{
+  background:linear-gradient(165deg,rgba(24,44,82,.76) 0%,rgba(11,22,42,.90) 60%,rgba(7,14,27,.95) 100%);
+}
+
+/* Vibrant glossy inputs, selects & multi-select dropdowns */
+.input-ctl,.select-ctl,.multi-btn,.po-select,.edu-cmp-bar select{
+  background:linear-gradient(180deg,rgba(18,34,63,.86) 0%,rgba(7,14,27,.94) 100%);
+  border:1px solid rgba(148,184,235,.26);
+  border-radius:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11), 0 2px 8px rgba(0,0,0,.32);
+  transition:border-color .18s ease, box-shadow .2s ease, background .18s ease;
+}
+.input-ctl:hover,.select-ctl:hover,.multi-btn:hover,.po-select:hover,.edu-cmp-bar select:hover{
+  border-color:rgba(56,189,248,.52);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 0 0 1px rgba(56,189,248,.18), 0 4px 12px rgba(0,0,0,.36);
+}
+.input-ctl:focus,.select-ctl:focus,.multi-btn:focus,.multi-btn[aria-expanded="true"],.po-select:focus,.edu-cmp-bar select:focus{
+  border-color:var(--accent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20), 0 0 0 3px rgba(56,189,248,.22), 0 6px 18px rgba(14,165,233,.20);
+  outline:none;
+}
+.select-ctl option,.po-select option,.edu-cmp-bar select option{background:#0B162A;color:#F1F5F9}
+.multi-menu{
+  background:linear-gradient(170deg,rgba(18,34,63,.95) 0%,rgba(7,14,27,.98) 100%);
+  backdrop-filter:blur(22px) saturate(160%);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid rgba(125,211,252,.28);
+  border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 22px 48px rgba(0,0,0,.72);
+}
+
+/* Vibrant glossy Staging & Grading output & statement boxes */
+.res-box{
+  background:linear-gradient(155deg,rgba(30,52,92,.72) 0%,rgba(11,22,42,.88) 100%);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(148,184,235,.22);
+  border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 8px 22px rgba(0,0,0,.38);
+  transition:border-color .2s ease, box-shadow .22s ease, transform .18s ease;
+}
+.res-box:hover{transform:translateY(-1px);border-color:rgba(125,211,252,.4)}
+.stmt-box{
+  background:linear-gradient(145deg,rgba(14,116,144,.22) 0%,rgba(11,22,42,.88) 100%);
+  border:1px solid rgba(56,189,248,.42);
+  border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(186,230,253,.22), 0 8px 24px rgba(2,132,199,.18);
+}
+
+/* Fluid glossy BSP Stages & Grades cards */
+.bsp-item{
+  border-radius:13px;
+  padding:11px 13px;
+  backdrop-filter:blur(16px) saturate(155%);
+  -webkit-backdrop-filter:blur(16px) saturate(155%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20), 0 6px 18px rgba(0,0,0,.28);
+  transition:transform .18s ease, box-shadow .22s ease, border-color .2s ease, background .2s ease;
+}
+.bsp-item:hover{transform:translateY(-1px)}
+.bsp-item[data-st="I"],.bsp-item[data-gr="A"]{
+  background:linear-gradient(145deg,rgba(16,185,129,.26) 0%,rgba(6,78,59,.18) 100%);
+  border-color:rgba(52,211,153,.42);
+}
+.bsp-item[data-st="II"],.bsp-item[data-gr="B"]{
+  background:linear-gradient(145deg,rgba(245,158,11,.24) 0%,rgba(120,53,15,.18) 100%);
+  border-color:rgba(251,191,36,.42);
+}
+.bsp-item[data-st="III"]{
+  background:linear-gradient(145deg,rgba(249,115,22,.26) 0%,rgba(124,45,18,.20) 100%);
+  border-color:rgba(251,146,60,.45);
+}
+.bsp-item[data-st="IV"],.bsp-item[data-gr="C"]{
+  background:linear-gradient(145deg,rgba(239,68,68,.26) 0%,rgba(127,29,29,.20) 100%);
+  border-color:rgba(248,113,113,.45);
+}
+.bsp-item[data-st="I"].hi,.bsp-item[data-gr="A"].hi{
+  background:linear-gradient(145deg,rgba(16,185,129,.40) 0%,rgba(6,95,70,.28) 100%);
+  border-color:rgba(110,231,183,.95);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38), 0 0 0 1.5px rgba(52,211,153,.6), 0 10px 28px rgba(16,185,129,.28);
+}
+.bsp-item[data-st="II"].hi,.bsp-item[data-gr="B"].hi{
+  background:linear-gradient(145deg,rgba(245,158,11,.38) 0%,rgba(146,64,14,.28) 100%);
+  border-color:rgba(252,211,77,.95);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.36), 0 0 0 1.5px rgba(251,191,36,.6), 0 10px 28px rgba(245,158,11,.26);
+}
+.bsp-item[data-st="III"].hi{
+  background:linear-gradient(145deg,rgba(249,115,22,.40) 0%,rgba(154,52,18,.28) 100%);
+  border-color:rgba(253,186,116,.95);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.36), 0 0 0 1.5px rgba(251,146,60,.6), 0 10px 28px rgba(249,115,22,.28);
+}
+.bsp-item[data-st="IV"].hi,.bsp-item[data-gr="C"].hi{
+  background:linear-gradient(145deg,rgba(239,68,68,.40) 0%,rgba(153,27,27,.28) 100%);
+  border-color:rgba(252,165,165,.95);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.36), 0 0 0 1.5px rgba(248,113,113,.6), 0 10px 28px rgba(239,68,68,.30);
+}
+
+/* Glossy Apple-style Normal (Light) Mode equivalents */
+html.light .card,html.light .tile,html.light .ref-card,html.light .stage-card,html.light .map-card,html.light .notes,html.light .work{
+  background:linear-gradient(165deg,rgba(255,255,255,.96) 0%,rgba(244,248,252,.92) 100%);
+  border-color:rgba(148,163,184,.38);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,1), 0 8px 24px rgba(15,23,42,.07), 0 1px 3px rgba(15,23,42,.05);
+}
+html.light .input-ctl,html.light .select-ctl,html.light .multi-btn,html.light .po-select,html.light .edu-cmp-bar select{
+  background:linear-gradient(180deg,#FFFFFF 0%,#F1F5F9 100%);
+  border-color:rgba(100,116,139,.38);
+  color:#0F172A;
+  box-shadow:inset 0 1px 0 #FFFFFF, 0 1px 3px rgba(15,23,42,.06);
+}
+html.light .select-ctl option,html.light .po-select option,html.light .edu-cmp-bar select option{background:#FFFFFF;color:#0F172A}
+html.light .multi-menu{
+  background:linear-gradient(170deg,rgba(255,255,255,.98) 0%,rgba(248,250,252,.97) 100%);
+  border-color:rgba(148,163,184,.45);
+  box-shadow:0 18px 40px rgba(15,23,42,.16);
+}
+html.light .res-box{
+  background:linear-gradient(160deg,#FFFFFF 0%,#F1F5F9 100%);
+  border-color:rgba(148,163,184,.42);
+  box-shadow:inset 0 1px 0 #FFFFFF, 0 4px 12px rgba(15,23,42,.07);
+}
+html.light .stmt-box{
+  background:linear-gradient(145deg,#E0F2FE 0%,#F0F9FF 100%);
+  border-color:rgba(2,132,199,.38);
+  box-shadow:inset 0 1px 0 #FFFFFF, 0 4px 14px rgba(2,132,199,.12);
+}
+html.light .bsp-item[data-st="I"],html.light .bsp-item[data-gr="A"]{background:linear-gradient(145deg,rgba(16,185,129,.18),rgba(236,253,245,.9));border-color:rgba(5,150,105,.32)}
+html.light .bsp-item[data-st="II"],html.light .bsp-item[data-gr="B"]{background:linear-gradient(145deg,rgba(245,158,11,.18),rgba(255,251,235,.92));border-color:rgba(217,119,6,.32)}
+html.light .bsp-item[data-st="III"]{background:linear-gradient(145deg,rgba(249,115,22,.18),rgba(255,247,237,.92));border-color:rgba(234,88,12,.34)}
+html.light .bsp-item[data-st="IV"],html.light .bsp-item[data-gr="C"]{background:linear-gradient(145deg,rgba(239,68,68,.18),rgba(254,242,242,.92));border-color:rgba(220,38,38,.34)}
+
+/* ---------- Custom Rounded Glossy Dropdowns (replaces boxy native OS popup) ---------- */
+.cx-dd{position:relative;width:100%}
+.cx-dd.inline{width:auto;min-width:112px}
+.cx-dd select{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.cx-btn{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:linear-gradient(180deg,rgba(24,44,82,.88) 0%,rgba(8,16,32,.95) 100%);
+  border:1px solid rgba(148,184,235,.30);border-radius:11px;
+  padding:8px 11px;font-size:13.5px;font-weight:500;color:var(--ink);text-align:left;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15), 0 3px 10px rgba(0,0,0,.32);
+  transition:border-color .16s ease, box-shadow .18s ease, background .16s ease;
+}
+.cx-dd.inline .cx-btn{padding:3px 9px;font-size:11.5px;border-radius:8px;gap:5px}
+.cx-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-btn svg{flex:none;color:var(--accent);transition:transform .18s ease}
+.cx-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.cx-btn:hover,.cx-btn:focus-visible,.cx-btn[aria-expanded="true"]{
+  border-color:rgba(56,189,248,.78);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 0 0 3px rgba(56,189,248,.22), 0 6px 16px rgba(14,165,233,.20);
+  outline:none;
+}
+.cx-menu{
+  position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:45;min-width:170px;
+  background:linear-gradient(170deg,rgba(20,38,70,.97) 0%,rgba(7,14,27,.99) 100%);
+  backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);
+  border:1px solid rgba(56,189,248,.42);border-radius:14px;padding:5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 22px 48px rgba(0,0,0,.78);
+  display:flex;flex-direction:column;max-height:260px;overflow:auto;
+}
+.cx-dd.inline .cx-menu{left:auto;right:0;min-width:140px}
+.cx-menu[hidden]{display:none}
+.cx-opt{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  border:0;background:transparent;color:var(--ink-2);text-align:left;
+  padding:8px 11px;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer;
+  transition:background .12s ease, color .12s ease, transform .1s ease;
+}
+.cx-opt + .cx-opt{border-top:1px solid rgba(148,184,235,.10)}
+.cx-opt:hover,.cx-opt:focus-visible{
+  background:linear-gradient(90deg,rgba(56,189,248,.26),rgba(56,189,248,.12));
+  color:#FFFFFF;outline:none;
+}
+.cx-opt[aria-selected="true"]{
+  background:linear-gradient(90deg,rgba(56,189,248,.30),rgba(14,165,233,.16));
+  color:#E0F2FE;font-weight:700;
+}
+.cx-opt .chk{color:#38BDF8;font-weight:800;font-size:12px}
+html.light .cx-btn{background:linear-gradient(180deg,#FFFFFF 0%,#F1F5F9 100%);border-color:rgba(100,116,139,.40);color:#0F172A;box-shadow:inset 0 1px 0 #FFFFFF, 0 2px 5px rgba(15,23,42,.06)}
+html.light .cx-menu{background:linear-gradient(170deg,rgba(255,255,255,.99),rgba(241,245,249,.98));border-color:rgba(2,132,199,.38);box-shadow:0 18px 42px rgba(15,23,42,.18)}
+html.light .cx-opt{color:#334155}
+html.light .cx-opt + .cx-opt{border-top-color:rgba(148,163,184,.25)}
+html.light .cx-opt:hover,html.light .cx-opt:focus-visible{background:rgba(2,132,199,.14);color:#0C4A6E}
+html.light .cx-opt[aria-selected="true"]{background:rgba(2,132,199,.18);color:#0369A1}
+
+/* Auto/Manual Segmented Diagnosis Pills */
+.diag-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;border-radius:11px;background:rgba(7,14,27,.78);border:1px solid rgba(148,184,235,.26)}
+.diag-pill{
+  border:0;border-radius:8px;padding:6px 4px;background:transparent;color:var(--muted);
+  font-size:12px;font-weight:700;cursor:pointer;transition:all .16s ease;white-space:nowrap;
+}
+.diag-pill:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.diag-pill[aria-pressed="true"][data-cond="periodontitis"]{background:linear-gradient(135deg,rgba(249,115,22,.42),rgba(239,68,68,.38));color:#FFF7ED;box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 0 14px rgba(249,115,22,.32)}
+.diag-pill[aria-pressed="true"][data-cond="gingivitis"]{background:linear-gradient(135deg,rgba(250,204,21,.40),rgba(245,158,11,.36));color:#FEF9C3;box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 0 14px rgba(245,158,11,.30)}
+.diag-pill[aria-pressed="true"][data-cond="healthy"]{background:linear-gradient(135deg,rgba(16,185,129,.44),rgba(5,150,105,.38));color:#ECFDF5;box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 0 14px rgba(16,185,129,.32)}
+html.light .diag-pills{background:#E2E8F0;border-color:rgba(100,116,139,.32)}
+html.light .diag-pill[aria-pressed="true"][data-cond="periodontitis"]{background:linear-gradient(135deg,#F97316,#EF4444);color:#FFFFFF}
+html.light .diag-pill[aria-pressed="true"][data-cond="gingivitis"]{background:linear-gradient(135deg,#F59E0B,#D97706);color:#FFFFFF}
+html.light .diag-pill[aria-pressed="true"][data-cond="healthy"]{background:linear-gradient(135deg,#10B981,#059669);color:#FFFFFF}
+
+/* ---------- Vibrant, Poppy Colours (Stage/Grade, Plaque/Bleeding, Reference Hub) ---------- */
+.res-box[data-tone="ok"]{background:linear-gradient(145deg,rgba(16,185,129,.34),rgba(6,78,59,.30));border-color:rgba(52,211,153,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 0 22px rgba(16,185,129,.28)}
+.res-box[data-tone="warn"]{background:linear-gradient(145deg,rgba(250,204,21,.30),rgba(146,64,14,.28));border-color:rgba(252,211,77,.80);box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 0 22px rgba(245,158,11,.28)}
+.res-box[data-tone="orange"]{background:linear-gradient(145deg,rgba(249,115,22,.34),rgba(154,52,18,.30));border-color:rgba(253,186,116,.84);box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 0 22px rgba(249,115,22,.32)}
+.res-box[data-tone="bad"]{background:linear-gradient(145deg,rgba(244,63,94,.36),rgba(159,18,57,.30));border-color:rgba(251,113,133,.86);box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 0 24px rgba(244,63,94,.34)}
+html.light .res-box[data-tone="ok"]{background:linear-gradient(145deg,#D1FAE5,#ECFDF5);border-color:#10B981;box-shadow:0 6px 18px rgba(16,185,129,.18)}
+html.light .res-box[data-tone="warn"]{background:linear-gradient(145deg,#FEF3C7,#FFFBEB);border-color:#F59E0B;box-shadow:0 6px 18px rgba(245,158,11,.18)}
+html.light .res-box[data-tone="orange"]{background:linear-gradient(145deg,#FFEDD5,#FFF7ED);border-color:#F97316;box-shadow:0 6px 18px rgba(249,115,22,.18)}
+html.light .res-box[data-tone="bad"]{background:linear-gradient(145deg,#FFE4E6,#FFF1F2);border-color:#F43F5E;box-shadow:0 6px 18px rgba(244,63,94,.18)}
+
+/* More vibrant Plaque & Bleeding tiles + meters + tooth segments */
+.tile[data-band="ok"]{border-color:rgba(16,185,129,.55);box-shadow:inset 0 1px 0 rgba(110,231,183,.28), 0 0 22px rgba(16,185,129,.16)}
+.tile[data-band="warn"]{border-color:rgba(251,191,36,.62);box-shadow:inset 0 1px 0 rgba(253,230,138,.28), 0 0 22px rgba(245,158,11,.18)}
+.tile[data-band="bad"]{border-color:rgba(244,63,94,.66);box-shadow:inset 0 1px 0 rgba(254,205,211,.26), 0 0 24px rgba(244,63,94,.22)}
+.tile[data-band="ok"] .fill{background:linear-gradient(90deg,#10B981,#34D399);box-shadow:0 0 10px rgba(52,211,153,.65)}
+.tile[data-band="warn"] .fill{background:linear-gradient(90deg,#F59E0B,#FDE047);box-shadow:0 0 10px rgba(250,204,21,.65)}
+.tile[data-band="bad"] .fill{background:linear-gradient(90deg,#E11D48,#FB7185);box-shadow:0 0 10px rgba(244,63,94,.70)}
+.seg.p1 path{fill:rgba(254,240,138,.42);stroke:#FACC15;stroke-width:2;filter:drop-shadow(0 0 7px rgba(250,204,21,.55))}
+.seg.p2 path{fill:rgba(251,191,36,.95);stroke:#FEF08A;stroke-width:2;filter:drop-shadow(0 0 10px rgba(245,158,11,.72))}
+.seg.has-b path{stroke:#FF3B5C;stroke-width:2.9;filter:drop-shadow(0 0 9px rgba(255,59,92,.72))}
+.seg .bdot{fill:#FF3B5C;stroke:#FFFFFF;stroke-width:1.6}
+
+/* More vibrant Clinical Reference Hub (Steps 1-4, BPE pills, targets) */
+.s3-step.s3-1{background:linear-gradient(145deg,rgba(14,165,233,.28),rgba(12,74,110,.20));border-color:rgba(56,189,248,.62);box-shadow:inset 0 1px 0 rgba(186,230,253,.28), 0 8px 22px rgba(14,165,233,.18)}
+.s3-step.s3-2{background:linear-gradient(145deg,rgba(250,204,21,.26),rgba(146,64,14,.20));border-color:rgba(252,211,77,.62);box-shadow:inset 0 1px 0 rgba(254,240,138,.28), 0 8px 22px rgba(245,158,11,.18)}
+.s3-step.s3-3{background:linear-gradient(145deg,rgba(249,115,22,.28),rgba(154,52,18,.22));border-color:rgba(253,186,116,.66);box-shadow:inset 0 1px 0 rgba(254,215,170,.28), 0 8px 22px rgba(249,115,22,.20)}
+.s3-step.s3-4{background:linear-gradient(145deg,rgba(16,185,129,.28),rgba(6,78,59,.22));border-color:rgba(52,211,153,.66);box-shadow:inset 0 1px 0 rgba(167,243,208,.28), 0 8px 22px rgba(16,185,129,.20)}
+.code-pill.bpe-1{background:linear-gradient(135deg,rgba(16,185,129,.36),rgba(5,150,105,.18));border-color:rgba(52,211,153,.65);color:#A7F3D0}
+.code-pill.bpe-2{background:linear-gradient(135deg,rgba(250,204,21,.34),rgba(217,119,6,.18));border-color:rgba(252,211,77,.68);color:#FEF08A}
+.code-pill.bpe-3{background:linear-gradient(135deg,rgba(249,115,22,.36),rgba(194,65,12,.20));border-color:rgba(253,186,116,.72);color:#FED7AA}
+.code-pill.bpe-4{background:linear-gradient(135deg,rgba(244,63,94,.38),rgba(190,18,60,.22));border-color:rgba(251,113,133,.74);color:#FECDD3}
+.code-pill.bpe-star{background:linear-gradient(135deg,rgba(56,189,248,.34),rgba(2,132,199,.18));border-color:rgba(125,211,252,.68);color:#BAE6FD}
+.target-chip{background:linear-gradient(145deg,rgba(14,165,233,.20),rgba(11,22,42,.82));border-color:rgba(56,189,248,.42);box-shadow:inset 0 1px 0 rgba(186,230,253,.20)}
+.field-box.dimmed{opacity:1!important;pointer-events:auto!important}
 
 /* Responsive Breakpoints */
 @media (max-width:1280px){
@@ -884,6 +1240,14 @@ body.modal-open{overflow:hidden}
           <p class="brand-sub">Modified plaque &amp; bleeding scores · patient education</p>
         </div>
         <div class="spacer"></div>
+        <button class="btn ghost info-btn" id="openSourcesTop" type="button" aria-label="Clinical sources and guidelines" title="Clinical sources (BSP, DBOH, NHS)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        </button>
+        <button class="btn ghost theme-btn" id="themeBtn" type="button" aria-label="Switch to light mode" title="Toggle dark / light mode">
+          <svg class="sun-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="moon-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label print-label">Normal</span>
+        </button>
         <button class="btn primary" id="printBtn" type="button" aria-label="Print handout">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
           <span class="print-label">Print Handout</span>
@@ -917,7 +1281,7 @@ body.modal-open{overflow:hidden}
             </div>
             <div class="tile-val">
               <span class="big tabular">0%</span>
-              <span class="frac tabular">0 / 36 sites</span>
+              <span class="frac tabular">0 / 36 pts</span>
             </div>
             <div class="meter" aria-hidden="true"><span class="fill"></span><i style="left:20%"></i><i style="left:30%"></i></div>
             <p class="target">Target &lt;20% (Green) · 20–30% (Amber) · &gt;30% (Red)</p>
@@ -1125,7 +1489,7 @@ body.modal-open{overflow:hidden}
         <div class="card">
           <h2>What you can do</h2>
           <ul class="checks">
-            <li>Brush twice daily for two minutes with fluoride toothpaste, angling bristles gently into the gumline.</li>
+            <li>Brush twice daily for at least two minutes with 1,350–1,500 ppm fluoride toothpaste (spit, don&apos;t rinse), angling bristles gently into the gumline.</li>
             <li>Clean every interdental space daily with the correct interdental brush size (never force a brush).</li>
             <li>Attend scheduled hygiene and periodontal maintenance visits to remove subgingival calculus.</li>
             <li>If you smoke or manage diabetes, reducing smoking and keeping blood sugar stable significantly helps gum healing.</li>
@@ -1146,7 +1510,8 @@ body.modal-open{overflow:hidden}
 
       <div class="tepe-layout">
         <div class="card map-card" id="mapCard">
-          <div class="brushbar" id="brushBar" role="group" aria-label="Paint gaps with a brush size"></div>
+          <div class="brushbar" id="brushBar" role="group" aria-label="Paint gaps with an interdental brush size"></div>
+          <div class="brushbar" id="pickBar" role="group" aria-label="Paint gaps with a conical silicone pick size" style="margin-top:-2px"></div>
           <div class="map-tools">
             <label class="switch-row"><input type="checkbox" id="hide8"><span class="switch" aria-hidden="true"></span>Hide wisdom teeth (8s)</label>
             <button class="btn ghost push" type="button" id="removeTeeth" aria-pressed="false">Remove/add teeth</button>
@@ -1179,8 +1544,11 @@ body.modal-open{overflow:hidden}
             <ul class="brush-list" id="brushList"></ul>
           </div>
           <div class="card">
-            <h2>Instructions to print</h2>
-            <p class="hint" style="margin-top:4px">First 3 universal · tick extra tools or online info below.</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <h2>Instructions to print</h2>
+              <button class="btn ghost" type="button" id="bspInstrPreset" style="padding:3px 9px;font-size:11.5px">+ BSP Perio essentials</button>
+            </div>
+            <p class="hint" style="margin-top:4px">DBOH essentials ticked by default · add optional or BSP perio items below.</p>
             <div class="instr" id="instrList"></div>
           </div>
         </aside>
@@ -1206,12 +1574,13 @@ body.modal-open{overflow:hidden}
           </div>
           <div class="calc-inputs">
             <div class="field-box">
-              <label for="bspCond">Clinical Diagnosis Type</label>
-              <select class="select-ctl" id="bspCond">
-                <option value="periodontitis">Periodontitis (Stage &amp; Grade)</option>
-                <option value="gingivitis">Gingivitis (No bone loss)</option>
-                <option value="healthy">Clinical Gingival Health (No bone loss)</option>
-              </select>
+              <label id="bspCondLabel">Clinical Diagnosis <span style="color:var(--muted);font-weight:500;font-size:11px">(auto from bone loss)</span></label>
+              <input type="hidden" id="bspCond" value="periodontitis">
+              <div class="diag-pills" id="bspCondPills" role="group" aria-labelledby="bspCondLabel">
+                <button type="button" class="diag-pill" data-cond="periodontitis" aria-pressed="true">Periodontitis</button>
+                <button type="button" class="diag-pill" data-cond="gingivitis" aria-pressed="false">Gingivitis</button>
+                <button type="button" class="diag-pill" data-cond="healthy" aria-pressed="false">Clinical Health</button>
+              </div>
             </div>
             <div class="field-box" id="bspComplexityBox">
               <label for="bspComplexity">Complexity / Tooth Loss</label>
@@ -1426,7 +1795,7 @@ body.modal-open{overflow:hidden}
         <section class="card ref-card ref-wide">
           <div class="ref-card-head">
             <h2>1. BSP S3 Stepwise Treatment Flowchart (Steps 1–4)</h2>
-            <span class="ref-tag">BSP / EFP S3 Guideline</span>
+            <span class="ref-tag">BSP S3 UK Guideline</span>
           </div>
           <div class="s3-flow" role="list" aria-label="BSP S3 4-step treatment pathway">
             <article class="s3-step s3-1" role="listitem">
@@ -1560,7 +1929,7 @@ body.modal-open{overflow:hidden}
           <div class="target-chips">
             <div class="target-chip">
               <strong>Plaque &lt;20%</strong>
-              <span>Clinical target (&lt;15% BSP stability)</span>
+              <span>DBOH / BSP hygiene target (individualised)</span>
             </div>
             <div class="target-chip">
               <strong>BoP &lt;10%</strong>
@@ -1578,7 +1947,10 @@ body.modal-open{overflow:hidden}
 
   <footer class="wrap footer-row">
     <span>Perio &amp; Oral Hygiene Assistant runs entirely in your browser. No cookies, no storage, no network requests. Refreshing the page wipes everything.</span>
-    <button class="link-btn" type="button" id="openPrivacyFoot">About &amp; GDPR Privacy Notice</button>
+    <span style="display:inline-flex;gap:14px;flex-wrap:wrap">
+      <button class="link-btn" type="button" id="openSourcesFoot">Clinical Sources (BSP &amp; DBOH)</button>
+      <button class="link-btn" type="button" id="openPrivacyFoot">About &amp; GDPR Privacy Notice</button>
+    </span>
   </footer>
 </div>
 
@@ -1597,6 +1969,43 @@ body.modal-open{overflow:hidden}
     </div>
     <div class="edu-cmp-bar" id="eduCmpBar"></div>
     <div class="edu-grid" id="eduModalGrid"></div>
+  </div>
+</div>
+
+<div class="priv-overlay" id="sourcesOverlay" hidden>
+  <div class="priv-card" role="dialog" aria-modal="true" aria-labelledby="sourcesTitle">
+    <div class="priv-head">
+      <h2 id="sourcesTitle" style="margin:0;font-size:17px">Clinical Sources &amp; Evidence</h2>
+      <button class="icon-btn" type="button" id="closeSourcesBtn" aria-label="Close clinical sources">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <ul class="src-list">
+      <li class="src-item">
+        <strong>British Society of Periodontology (BSP) — Clinical Guidelines</strong>
+        <span>UK implementation of the S3-level periodontitis treatment pathway (Steps 1–4), Staging &amp; Grading (Stages I–IV; Grades A–C using % bone loss ÷ age: &lt;0.5, 0.5–1.0, &gt;1.0), stability criteria, and BPE rules.</span>
+        <a href="https://www.bsperio.org.uk/professionals/publications" target="_blank" rel="noopener noreferrer">bsperio.org.uk/professionals/publications</a>
+      </li>
+      <li class="src-item">
+        <strong>Delivering Better Oral Health (DBOH) — UK Gov / NHS England</strong>
+        <span>Evidence-based toolkit for prevention: twice-daily brushing (2 min), 1,350–1,500 ppm fluoride toothpaste, spit-don&apos;t-rinse, daily interdental cleaning before brushing, and periodontal risk-factor advice.</span>
+        <a href="https://www.gov.uk/government/publications/delivering-better-oral-health-an-evidence-based-toolkit-for-prevention" target="_blank" rel="noopener noreferrer">gov.uk/government/publications/delivering-better-oral-health…</a>
+      </li>
+      <li class="src-item">
+        <strong>BSP — Patient Information Guides</strong>
+        <span>Plain-English periodontal patient guides (linked via QR code on the A4 handout).</span>
+        <a href="https://www.bsperio.org.uk/patients" target="_blank" rel="noopener noreferrer">bsperio.org.uk/patients</a>
+      </li>
+      <li class="src-item">
+        <strong>NHS — Gum Disease Overview</strong>
+        <span>Patient-facing NHS advice on gingivitis, periodontitis, symptoms, and self-care (linked via QR code on the A4 handout).</span>
+        <a href="https://www.nhs.uk/conditions/gum-disease/" target="_blank" rel="noopener noreferrer">nhs.uk/conditions/gum-disease</a>
+      </li>
+    </ul>
+    <p class="src-note">Links open in a new tab only when clicked — this app makes zero background network requests. This tool supports chairside education and does not replace individual clinical judgement. Diagrams and radiographs are generalised educational illustrations.</p>
+    <div style="display:flex;justify-content:flex-end">
+      <button class="btn primary" type="button" id="sourcesOkBtn">Close</button>
+    </div>
   </div>
 </div>
 
@@ -1806,7 +2215,7 @@ function mappedBrushesText(){
     if (!byColor[id]) byColor[id] = [];
     byColor[id].push(gap);
   });
-  const parts = TEPE.filter(t => byColor[t.id]).map(t => `${t.name} (${t.mm} mm: ${byColor[t.id].join(', ')})`);
+  const parts = TEPE.filter(t => byColor[t.id]).map(t => `${t.name} (${fmtSz(t)}: ${byColor[t.id].join(', ')})`);
   return parts.length ? `Interdental brushes: ${parts.join('; ')}.` : '';
 }
 
@@ -1844,7 +2253,7 @@ function setTile(id, v, frac, band){
 }
 function updateScores(){
   const c = calcScore();
-  setTile('tile-mps', c.mps, `${c.pTot} / ${c.pMax} sites`, scoreBand(c.mps));
+  setTile('tile-mps', c.mps, `${c.pTot} / ${c.pMax} pts`, scoreBand(c.mps));
   setTile('tile-mbs', c.mbs, `${c.b} / ${c.bMax} sites`, scoreBand(c.mbs));
   $('#assessedCount').textContent = `${c.present.length} of 6`;
   $('#sitesInfo').innerHTML = `Plaque max: <b>${c.pMax}</b> · Bleeding sites: <b>${c.bMax}</b>`;
@@ -2245,30 +2654,47 @@ function radSVG(kind){
 }
 
 /* =====================================================================
-   TAB 3 — Interdental Brush Size Guide (7 sizes including Purple 1.1 mm)
+   TAB 3 — Interdental Brush & Silicone Pick Size Guide (9 brushes + 3 picks)
    ===================================================================== */
-const TEPE = [
-  {id:'pink',   name:'Pink',   mm:'0.4',  iso:0, c:'#F472B6'},
-  {id:'orange', name:'Orange', mm:'0.45', iso:1, c:'#FB923C'},
-  {id:'red',    name:'Red',    mm:'0.5',  iso:2, c:'#EF4444'},
-  {id:'blue',   name:'Blue',   mm:'0.6',  iso:3, c:'#3B82F6'},
-  {id:'yellow', name:'Yellow', mm:'0.7',  iso:4, c:'#FACC15'},
-  {id:'green',  name:'Green',  mm:'0.8',  iso:5, c:'#22C55E'},
-  {id:'purple', name:'Purple', mm:'1.1',  iso:6, c:'#A855F7'}
+const TEPE_WIRE = [
+  {id:'pink',   name:'Pink',   mm:'0.4',  iso:0, c:'#FF5CAD'},
+  {id:'orange', name:'Orange', mm:'0.45', iso:1, c:'#FF8A1E'},
+  {id:'red',    name:'Red',    mm:'0.5',  iso:2, c:'#FF2E4D'},
+  {id:'blue',   name:'Blue',   mm:'0.6',  iso:3, c:'#2589FF'},
+  {id:'yellow', name:'Yellow', mm:'0.7',  iso:4, c:'#FFE119'},
+  {id:'green',  name:'Green',  mm:'0.8',  iso:5, c:'#00E676'},
+  {id:'purple', name:'Purple', mm:'1.1',  iso:6, c:'#B84DFF'},
+  {id:'grey',   name:'Grey',   mm:'1.3',  iso:7, c:'#B0B8C5'},
+  {id:'black',  name:'Black',  mm:'1.5',  iso:8, c:'#1E293B', dark:true}
 ];
+const TEPE_PICKS = [
+  {id:'pick-xss', name:'Orange pick',    sz:'XS/S', note:'Narrow gaps',       c:'#FF8A1E', pick:true},
+  {id:'pick-ml',  name:'Turquoise pick', sz:'M/L',  note:'Medium–large gaps', c:'#00D4FF', pick:true},
+  {id:'pick-xl',  name:'Purple pick',    sz:'XL',   note:'Very large gaps',   c:'#B84DFF', pick:true}
+];
+const TEPE = [...TEPE_WIRE, ...TEPE_PICKS];
 const TEPE_BY = Object.fromEntries(TEPE.map(t => [t.id, t]));
+const fmtSz = t => t.pick ? t.sz : `${t.mm} mm`;
+const fmtIso = t => t.pick ? 'Silicone pick' : `ISO ${t.iso}`;
+const swCls = t => t.dark ? 'sw sw-dark' : 'sw';
 const INSTR = [
-  ['Use once a day, ideally before bed', true],
-  ['Gently slide back and forth 2–3 times in each gap', true],
-  ['Never force a brush into a gap', true],
-  ['Use an electric toothbrush (small oscillating head)', false],
-  ['Use a single-tufted brush around back teeth & tricky margins', false],
-  ['Use floss harps for tight contacts where brushes do not fit', false],
-  ['Spit out fluoride toothpaste after brushing — do not rinse', false],
-  ['Bend the neck slightly to reach back teeth', false],
-  ['Replace the brush when the wire bends or bristles wear', false],
-  ['Some mild bleeding initially is normal and settles in 1–2 weeks', false],
-  ['Look online for more instructions & brushing/interdental videos', false]
+  ['Brush twice daily for at least 2 minutes (last thing at night and one other time)', true, false],
+  ['Use a fluoride toothpaste (1,350–1,500 ppm fluoride, pea-sized amount)', true, false],
+  ['Clean between teeth once a day before brushing, ideally before bed', true, false],
+  ['Gently slide interdental brushes back and forth 2–3 times in each gap', true, false],
+  ['Never force a brush into a gap', true, false],
+  ['Spit out excess toothpaste after brushing — do not rinse with water', true, false],
+  ['Use mouthwash at a different time of day from brushing', false, false],
+  ['Angle bristles gently along the gumline; replace brush/head every 3 months', false, false],
+  ['Use a rechargeable electric toothbrush (small round oscillating head)', false, true],
+  ['Use a single-tufted brush around back teeth & tricky margins', false, false],
+  ['Use floss or tape only for tight contacts where interdental brushes do not fit', false, true],
+  ['Bend the brush neck slightly to reach back teeth; replace when worn or bent', false, false],
+  ['Some mild bleeding initially is normal and usually settles in 1–2 weeks', false, true],
+  ['Stopping smoking and keeping blood sugar stable significantly helps gum healing', false, true],
+  ['Spit-don’t-rinse fluoride protects exposed root surfaces from sensitivity & decay', false, true],
+  ['Attend regular periodontal maintenance visits (3–12 months as advised)', false, true],
+  ['Look online for more instructions & brushing/interdental videos', false, false]
 ];
 const tepe = {gaps:{}, hide8:false, missing:new Set(), brush:null, removing:false};
 const W_U = {1:46,2:35,3:41,4:38,5:36,6:54,7:49,8:45}, H_U = {1:57,2:49,3:54,4:46,5:43,6:41,7:38,8:35};
@@ -2364,10 +2790,10 @@ const ARCH_TEETH = [
 // Gap coordinates in % relative to the 16:9 .arch-stage container [left%, top%] (user-calibrated)
 const ARCH_GAPS_PCT = {
   '18-17':[22.42,39.75], '17-16':[25.52,39.20], '16-15':[29.58,39.67], '15-14':[32.93,39.29],
-  '14-13':[36.22,38.90], '13-12':[39.89,38.33], '12-11':[44.67,37.85], '11-21':[50.00,38.81],
-  '21-22':[55.24,37.34], '22-23':[59.81,37.48], '23-24':[63.39,37.88], '24-25':[67.65,38.77],
-  '25-26':[70.81,39.15], '26-27':[75.16,38.17], '27-28':[77.97,39.40],
-  '48-47':[21.98,61.36], '47-46':[25.65,65.32], '46-45':[29.25,67.26], '45-44':[33.08,68.12],
+  '14-13':[36.22,38.90], '13-12':[39.89,38.33], '12-11':[44.01,38.30], '11-21':[49.94,38.73],
+  '21-22':[55.51,38.94], '22-23':[59.66,38.94], '23-24':[63.39,37.88], '24-25':[67.65,38.77],
+  '25-26':[70.81,39.15], '26-27':[74.83,38.30], '27-28':[77.97,39.40],
+  '48-47':[21.98,61.36], '47-46':[25.65,65.32], '46-45':[29.25,67.26], '45-44':[32.99,69.28],
   '44-43':[37.23,69.85], '43-42':[41.55,71.11], '42-41':[45.80,71.31], '41-31':[49.81,71.41],
   '31-32':[54.20,71.14], '32-33':[58.35,71.11], '33-34':[63.06,70.71], '34-35':[67.01,68.98],
   '35-36':[70.75,68.46], '36-37':[74.64,65.15], '37-38':[78.21,60.50]
@@ -2386,10 +2812,10 @@ function photoGapList(){
 
 function photoGapMarkup(g){
   const c = TEPE_BY[tepe.gaps[g.key]];
-  const aria = ` tabindex="0" role="button" aria-label="Gap between ${g.a} and ${g.b}: ${c ? `${c.name} ${c.mm} mm` : 'no brush chosen'}"`;
+  const aria = ` tabindex="0" role="button" aria-label="Gap between ${g.a} and ${g.b}: ${c ? `${c.name} ${fmtSz(c)}` : 'no brush chosen'}"`;
   const dir = g.upper ? 1 : -1;
   const brushSVG = c
-    ? `<svg viewBox="-16 -16 32 32" aria-hidden="true"><line x1="0" y1="${-dir * 18}" x2="0" y2="${dir * 6}" stroke="${c.c}" stroke-width="2.6" stroke-linecap="round"/><rect x="-3.8" y="${g.upper ? 4 : -26}" width="7.6" height="22" rx="3.8" fill="${c.c}" stroke="#FFFFFF" stroke-width="1.2" style="filter:drop-shadow(0 0 6px ${c.c})"/></svg>`
+    ? `<svg viewBox="-16 -16 32 32" aria-hidden="true"><line x1="0" y1="${-dir * 26}" x2="0" y2="${dir * 10}" stroke="${c.c}" stroke-width="4.2" stroke-linecap="round"/><rect x="-5.4" y="${g.upper ? 5 : -39}" width="10.8" height="34" rx="5.4" fill="${c.c}" stroke="#FFFFFF" stroke-width="1.5" style="filter:drop-shadow(0 0 7px ${c.c})"/></svg>`
     : `<svg viewBox="-16 -16 32 32" aria-hidden="true"><circle class="dot" cx="0" cy="0" r="8"/></svg>`;
   return `<div class="gap arch-gap-pin${c ? ' set' : ''}" data-gap="${g.key}" style="left:${g.left}%;top:${g.top}%"${aria}>${brushSVG}</div>`;
 }
@@ -2495,8 +2921,8 @@ function archPrintOverlaySVG(){
     if (!c) return;
     const dir = g.upper ? 1 : -1;
     s += `<div class="gap arch-gap-pin set" style="left:${g.left}%;top:${g.top}%"><svg viewBox="-16 -16 32 32" aria-hidden="true">`
-       + `<line x1="0" y1="${-dir * 18}" x2="0" y2="${dir * 6}" stroke="${c.c}" stroke-width="2.8" stroke-linecap="round"/>`
-       + `<rect x="-4" y="${g.upper ? 4 : -26}" width="8" height="22" rx="4" fill="${c.c}" stroke="#14304d" stroke-width="1.3"/>`
+       + `<line x1="0" y1="${-dir * 26}" x2="0" y2="${dir * 10}" stroke="${c.c}" stroke-width="4.2" stroke-linecap="round"/>`
+       + `<rect x="-5.5" y="${g.upper ? 5 : -39}" width="11" height="34" rx="5.5" fill="${c.c}" stroke="#14304d" stroke-width="1.5"/>`
        + `</svg></div>`;
   });
   return s + `</div>`;
@@ -2527,7 +2953,7 @@ function updateBrushList(){
   const counts = {}; Object.values(tepe.gaps).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
   const used = TEPE.filter(t => counts[t.id]);
   $('#brushList').innerHTML = used.length
-    ? used.map(t => `<li><span class="sw" style="background:${t.c}"></span><span>${t.name} <small>${t.mm} mm</small></span><b>${counts[t.id]} gap${counts[t.id] > 1 ? 's' : ''}</b></li>`).join('')
+    ? used.map(t => `<li><span class="${swCls(t)}" style="background:${t.c}"></span><span>${t.name} <small>${fmtSz(t)}</small></span><b>${counts[t.id]} gap${counts[t.id] > 1 ? 's' : ''}</b></li>`).join('')
     : `<li class="empty">No sizes chosen yet. Tap a gap on the map to start.</li>`;
   const sum = $('#summary');
   if (sum){
@@ -2535,10 +2961,14 @@ function updateBrushList(){
     sum.rows = Math.max(2, sum.value.split('\n').length + 1);
   }
 }
-$('#sizeList').innerHTML = TEPE.map(t => `<li><button type="button" class="size-btn" data-brush="${t.id}" aria-pressed="false"><span class="sw" style="background:${t.c}"></span><span>${t.name} <small>${t.mm} mm</small></span><span class="iso">ISO ${t.iso}</span></button></li>`).join('');
+$('#sizeList').innerHTML = TEPE_WIRE.map(t => `<li><button type="button" class="size-btn" data-brush="${t.id}" aria-pressed="false"><span class="${swCls(t)}" style="background:${t.c}"></span><span>${t.name} <small>${t.mm} mm</small></span><span class="iso">ISO ${t.iso}</span></button></li>`).join('')
+  + `<li style="padding:6px 4px 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-top:1px solid var(--line);margin-top:4px">Conical silicone picks</li>`
+  + TEPE_PICKS.map(t => `<li><button type="button" class="size-btn" data-brush="${t.id}" aria-pressed="false"><span class="sw" style="background:${t.c}"></span><span>${t.name} <small>${t.sz}</small></span><span class="iso">${t.note}</span></button></li>`).join('');
 $('#brushBar').innerHTML = `<span class="bb-label">Paint</span>`
-  + TEPE.map(t => `<button type="button" class="bb" data-brush="${t.id}" aria-pressed="false" aria-label="Paint with ${t.name} ${t.mm} mm" title="${t.name} ${t.mm} mm"><span class="sw" style="background:${t.c}"></span>${t.mm}</button>`).join('')
+  + TEPE_WIRE.map(t => `<button type="button" class="bb" data-brush="${t.id}" aria-pressed="false" aria-label="Paint with ${t.name} ${t.mm} mm" title="${t.name} ${t.mm} mm (ISO ${t.iso})"><span class="${swCls(t)}" style="background:${t.c}"></span>${t.mm}</button>`).join('')
   + `<button type="button" class="bb bb-erase" data-brush="erase" aria-pressed="false">Erase</button>`;
+$('#pickBar').innerHTML = `<span class="bb-label">Picks</span>`
+  + TEPE_PICKS.map(t => `<button type="button" class="bb" data-brush="${t.id}" aria-pressed="false" aria-label="Paint with ${t.name} ${t.sz}" title="${t.name} ${t.sz} — ${t.note}"><span class="sw" style="background:${t.c}"></span>${t.sz}</button>`).join('');
 
 function syncModes(){
   $$('[data-brush]').forEach(b => b.setAttribute('aria-pressed', b.dataset.brush === tepe.brush));
@@ -2549,7 +2979,7 @@ function syncModes(){
   hint.classList.toggle('active', !!(tepe.brush || tepe.removing));
   hint.textContent = tepe.removing ? 'Remove/add teeth: click or drag across teeth to remove or restore them.'
     : tepe.brush === 'erase' ? 'Erasing: click or drag across gaps to clear them.'
-    : c ? `Painting ${c.name} (${c.mm} mm · ISO ${c.iso}): click or drag across gaps.`
+    : c ? `Painting ${c.name} (${fmtSz(c)} · ${fmtIso(c)}): click or drag across gaps.`
     : 'Tap a gap to choose its interdental brush size, or pick a colour above to paint across gaps.';
 }
 function setBrush(id){ tepe.brush = tepe.brush === id ? null : id; tepe.removing = false; closePicker(); syncModes(); }
@@ -2617,8 +3047,15 @@ window.addEventListener('pointermove', e => {
   if (painting) paintAt(e);
 });
 ['pointerup','pointercancel'].forEach(ev => window.addEventListener(ev, () => { painting = false; toothDragMode = null; }));
-$('#pickerGrid').innerHTML = TEPE.map(t => `<button type="button" data-size="${t.id}" aria-pressed="false"><span class="sw" style="background:${t.c}"></span>${t.name}<small>${t.mm} mm</small></button>`).join('');
-$('#instrList').innerHTML = INSTR.map(([txt, on], i) => `<label><input type="checkbox" id="instr-${i}"${on ? ' checked' : ''}><span>${esc(txt)}</span></label>`).join('');
+$('#pickerGrid').innerHTML = TEPE.map(t => `<button type="button" data-size="${t.id}" aria-pressed="false"><span class="${swCls(t)}" style="background:${t.c}"></span>${t.pick ? t.sz : t.name}<small>${t.pick ? t.note.replace(' gaps','') : t.mm + ' mm'}</small></button>`).join('');
+$('#instrList').innerHTML = INSTR.map(([txt, on, bsp], i) => `<label><input type="checkbox" id="instr-${i}"${on ? ' checked' : ''}${bsp ? ' data-bsp="1"' : ''}><span>${esc(txt)}</span></label>`).join('');
+const bspInstrBtn = $('#bspInstrPreset');
+if (bspInstrBtn){
+  bspInstrBtn.addEventListener('click', () => {
+    $$('#instrList input[data-bsp="1"]').forEach(cb => { cb.checked = true; });
+    toast('BSP Perio instructions ticked');
+  });
+}
 
 function openPicker(el){
   closePicker();
@@ -2721,9 +3158,9 @@ function updateBsp(){
   const status = $('#bspStatus').value;
 
   const isPerio = cond === 'periodontitis';
-  ['#bspLossBox','#bspAgeBox','#bspComplexityBox','#bspExtentBox','#bspStatusBox'].forEach(sel => {
-    $(sel).classList.toggle('dimmed', !isPerio);
-  });
+  $$('#bspCondPills .diag-pill').forEach(b => b.setAttribute('aria-pressed', b.dataset.cond === cond));
+  const stageBox = $('#bspStageVal').closest('.res-box');
+  const gradeBox = $('#bspGradeVal').closest('.res-box');
 
   const mods = [];
   if (smoking !== 'Non-smoker') mods.push(smoking);
@@ -2736,8 +3173,11 @@ function updateBsp(){
   if (!isPerio){
     const isGing = cond === 'gingivitis';
     const label = isGing ? 'Plaque-Induced Gingivitis' : 'Clinical Gingival Health';
-    $('#bspStageVal').textContent = isGing ? 'Gingivitis' : 'Healthy';
+    $('#bspStageVal').textContent = isGing ? 'Gingivitis' : 'Clinical Gingival Health';
+    $('#bspStageVal').style.fontSize = isGing ? '' : '16.5px';
     $('#bspStageVal').style.color = isGing ? '#FCD34D' : '#34D399';
+    if (stageBox) stageBox.dataset.tone = isGing ? 'warn' : 'ok';
+    if (gradeBox) gradeBox.dataset.tone = 'ok';
     $('#bspStageDesc').textContent = isGing ? 'Inflamed gums · 0% bone loss' : 'Intact periodontium · BoP <10%';
     $('#bspGradeVal').textContent = 'No Bone Loss';
     $('#bspGradeVal').style.color = '#6EE7B7';
@@ -2797,11 +3237,14 @@ function updateBsp(){
     ? `${lossPct}% ÷ ${age} yrs = ${ratio.toFixed(2)}`
     : `~${lossPct.toFixed(0)}% est. ÷ ${age} yrs = ${ratio.toFixed(2)}`;
   $('#bspStageVal').textContent = `Stage ${stCode}`;
+  $('#bspStageVal').style.fontSize = '';
   $('#bspStageVal').style.color = stColor;
   $('#bspStageDesc').textContent = stDesc;
   $('#bspGradeVal').textContent = `Grade ${grCode}`;
   $('#bspGradeVal').style.color = grColor;
   $('#bspGradeDesc').textContent = grDesc;
+  if (stageBox) stageBox.dataset.tone = ({1:'ok',2:'warn',3:'orange',4:'bad'})[stIdx];
+  if (gradeBox) gradeBox.dataset.tone = ({A:'ok',B:'warn',C:'bad'})[grCode];
 
   const stmt = `${extent} Periodontitis; Stage ${stCode}, Grade ${grCode}; ${status}.${modText}`;
   $('#bspStmt').textContent = stmt;
@@ -2830,13 +3273,24 @@ $('#bspUnit').addEventListener('change', e => {
 });
 $('#bspLoss').addEventListener('input', e => {
   const max = $('#bspUnit').value === 'pct' ? 100 : 15;
-  $('#bspLossRange').value = Math.max(0, Math.min(max, Number(e.target.value) || 0));
+  const val = Number(e.target.value) || 0;
+  $('#bspLossRange').value = Math.max(0, Math.min(max, val));
+  if (val > 0 && $('#bspCond').value !== 'periodontitis') $('#bspCond').value = 'periodontitis';
   updateBsp();
 });
-$('#bspLossRange').addEventListener('input', e => { $('#bspLoss').value = e.target.value; updateBsp(); });
+$('#bspLossRange').addEventListener('input', e => {
+  const val = Number(e.target.value) || 0;
+  $('#bspLoss').value = val;
+  if (val > 0 && $('#bspCond').value !== 'periodontitis') $('#bspCond').value = 'periodontitis';
+  updateBsp();
+});
+$$('#bspCondPills .diag-pill').forEach(btn => btn.addEventListener('click', () => {
+  $('#bspCond').value = btn.dataset.cond;
+  updateBsp();
+}));
 $('#bspPlaque').addEventListener('change', () => { bspPlaqueManual = true; syncBspPlaqueFromMps(latestMpsPct); updateBsp(); });
 $('#bspPlaqueSyncBtn').addEventListener('click', () => { bspPlaqueManual = false; syncBspPlaqueFromMps(latestMpsPct); });
-['#bspCond','#bspComplexity','#bspAge','#bspSmoking','#bspDiabetes','#bspAlcohol','#bspExtent','#bspStatus'].forEach(sel => $(sel).addEventListener('change', updateBsp));
+['#bspComplexity','#bspAge','#bspSmoking','#bspDiabetes','#bspAlcohol','#bspExtent','#bspStatus'].forEach(sel => $(sel).addEventListener('change', updateBsp));
 $('#bspAge').addEventListener('input', e => {
   $('#bspAgeRange').value = Math.max(1, Math.min(100, Number(e.target.value) || 50));
   updateBsp();
@@ -2885,7 +3339,7 @@ $('#copyBspBtn').addEventListener('click', () => copyText($('#bspStmt').textCont
    ===================================================================== */
 const overlay = $('#printOverlay');
 let framed = false; try { framed = window.self !== window.top; } catch (e) { framed = true; }
-const PLAQUE_MSG = {ok:'Great work. Keep doing what you are doing.', warn:'Some plaque was left behind. Focus on the areas marked in gold.', bad:'Plaque is building up. A little more time with your brush and interdental brushes will help.', none:'Not assessed.'};
+const PLAQUE_MSG = {ok:'Great work. Keep doing what you are doing.', warn:'Some plaque was noted in a few areas. Spending a little more time may help.', bad:'Improvements in technique and spending longer with your toothbrush and interdental brushes will help clear plaque more effectively.', none:'Not assessed.'};
 const BLEED_MSG = {ok:'Your gums are calm and healthy.', warn:'Your gums bleed in a few places. Daily cleaning between your teeth will help them settle.', bad:'Your gums bleed in places, a sign of inflammation. Daily cleaning between your teeth helps them heal.', none:'Not assessed.'};
 
 const DIAG_INFO = {
@@ -2944,7 +3398,7 @@ function buildPaper(){
   }
   if (o.tepe){
     introParts.push(used.length
-      ? `We have mapped ${used.map(t => `${t.name.toLowerCase()} (${t.mm} mm)`).join(', ')} interdental brush${used.length > 1 ? 'es' : ''} for your spaces below.`
+      ? `We have mapped ${used.map(t => `${t.name.toLowerCase()} (${fmtSz(t)})`).join(', ')} interdental cleaning aid${used.length > 1 ? 's' : ''} for your spaces below.`
       : 'Use the mouth map below to guide your daily brushing and between-teeth cleaning.');
   }
   if (o.chart || o.tepe || o.gums){
@@ -2955,8 +3409,8 @@ function buildPaper(){
     const pb = scoreBand(c.mps), bb = scoreBand(c.mbs);
     h += `<section class="ho-sec"><h2>Your plaque &amp; bleeding scores</h2>
       <div class="ho-scores">
-        <div class="ho-score" data-band="${pb[0]}"><div class="ho-score-top"><p class="ho-lab">Plaque score</p><p class="ho-big">${fmtPct(c.mps)}</p></div><p>${PLAQUE_MSG[pb[0]]}</p><p class="ho-goal">Goal: &lt;20% · ${c.pTot}/${c.pMax} sites</p></div>
-        <div class="ho-score" data-band="${bb[0]}"><div class="ho-score-top"><p class="ho-lab">Bleeding score</p><p class="ho-big">${fmtPct(c.mbs)}</p></div><p>${BLEED_MSG[bb[0]]}</p><p class="ho-goal">Goal: &lt;20% · ${c.b}/${c.bMax} sites</p></div>
+        <div class="ho-score" data-band="${pb[0]}"><div class="ho-score-top"><p class="ho-lab">Plaque score</p><p class="ho-big">${fmtPct(c.mps)}</p></div><p>${PLAQUE_MSG[pb[0]]}</p><p class="ho-goal">Goal: &lt;20%</p></div>
+        <div class="ho-score" data-band="${bb[0]}"><div class="ho-score-top"><p class="ho-lab">Bleeding score</p><p class="ho-big">${fmtPct(c.mbs)}</p></div><p>${BLEED_MSG[bb[0]]}</p><p class="ho-goal">Goal: &lt;20%</p></div>
       </div>
       ${addons.length ? `<div class="ho-note"><strong>Visit summary notes:</strong> ${esc(addons.join(' · '))}</div>` : ''}
     </section>`;
@@ -2964,10 +3418,16 @@ function buildPaper(){
   if (o.tepe){
     const instr = INSTR.filter((_, i) => $('#instr-' + i).checked).map(x => x[0]);
     h += `<section class="ho-sec"><h2>Your interdental brush map</h2>
-      <div class="ho-plate ho-plate-white ho-plate-arch">${archPrintOverlaySVG()}</div>
-      <div class="ho-two">
-        <div><h3>Your brush sizes</h3>${used.length ? `<ul class="ho-brushes">${used.map(t => `<li><i class="k" style="background:${t.c};width:10px;height:10px"></i>${t.name} (${t.mm} mm) · ${counts[t.id]} gap${counts[t.id] > 1 ? 's' : ''}</li>`).join('')}</ul>` : '<p>Ask your hygienist which colour fits each space.</p>'}</div>
-        <div><h3>Daily cleaning instructions</h3>${instr.length ? `<ul class="ho-list">${instr.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '<p>Ask your hygienist to demonstrate.</p>'}</div>
+      <div class="ho-arch-row">
+        <div class="ho-brushes-side">
+          <h3>Your brush sizes</h3>
+          ${used.length ? `<ul class="ho-brushes">${used.map(t => `<li><i class="k" style="background:${t.c};width:10px;height:10px;flex:none${t.dark ? ';box-shadow:inset 0 0 0 1px #475569' : ''}"></i><span>${t.name} (${fmtSz(t)})<br><span style="color:#5d7490;font-size:9.3px">${counts[t.id]} gap${counts[t.id] > 1 ? 's' : ''}</span></span></li>`).join('')}</ul>` : '<p style="font-size:10px;color:#5d7490;line-height:1.35">Ask your hygienist which colour fits each space.</p>'}
+        </div>
+        <div class="ho-plate ho-plate-white ho-plate-arch">${archPrintOverlaySVG()}</div>
+      </div>
+      <div class="ho-instr-box">
+        <h3>Daily cleaning instructions</h3>
+        ${instr.length ? `<ul class="ho-list ho-list-2col">${instr.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '<p>Ask your hygienist to demonstrate.</p>'}
       </div>
     </section>`;
   }
@@ -3056,12 +3516,21 @@ window.addEventListener('afterprint', () => { if (autoOpened){ overlay.hidden = 
 
 const privOverlay = $('#privacyOverlay'); let privReturn = null;
 function openPrivacy(btn){ privReturn = btn; privOverlay.hidden = false; document.body.classList.add('modal-open'); $('#closePrivacyBtn').focus(); }
-function closePrivacy(){ privOverlay.hidden = true; if (overlay.hidden && eduOverlay.hidden) document.body.classList.remove('modal-open'); if (privReturn) privReturn.focus(); }
+function closePrivacy(){ privOverlay.hidden = true; if (overlay.hidden && eduOverlay.hidden && sourcesOverlay.hidden) document.body.classList.remove('modal-open'); if (privReturn) privReturn.focus(); }
 $('#openPrivacyTop').addEventListener('click', e => openPrivacy(e.currentTarget));
 $('#openPrivacyFoot').addEventListener('click', e => openPrivacy(e.currentTarget));
 $('#closePrivacyBtn').addEventListener('click', closePrivacy);
 $('#privOkBtn').addEventListener('click', closePrivacy);
 privOverlay.addEventListener('click', e => { if (e.target === privOverlay) closePrivacy(); });
+
+const sourcesOverlay = $('#sourcesOverlay'); let sourcesReturn = null;
+function openSources(btn){ sourcesReturn = btn; sourcesOverlay.hidden = false; document.body.classList.add('modal-open'); $('#closeSourcesBtn').focus(); }
+function closeSources(){ sourcesOverlay.hidden = true; if (overlay.hidden && eduOverlay.hidden && privOverlay.hidden) document.body.classList.remove('modal-open'); if (sourcesReturn) sourcesReturn.focus(); }
+$('#openSourcesTop').addEventListener('click', e => openSources(e.currentTarget));
+$('#openSourcesFoot').addEventListener('click', e => openSources(e.currentTarget));
+$('#closeSourcesBtn').addEventListener('click', closeSources);
+$('#sourcesOkBtn').addEventListener('click', closeSources);
+sourcesOverlay.addEventListener('click', e => { if (e.target === sourcesOverlay) closeSources(); });
 
 /* ---------- Tab 2: Patient Education Enlarge & Side-by-Side Comparison ---------- */
 const EDU_STAGE_DATA = {
@@ -3190,7 +3659,7 @@ function openEduCompare(stageA, stageB, triggerEl){
 function closeEduModal(){
   if (eduOverlay.hidden) return;
   eduOverlay.hidden = true;
-  if (overlay.hidden && privOverlay.hidden) document.body.classList.remove('modal-open');
+  if (overlay.hidden && privOverlay.hidden && sourcesOverlay.hidden) document.body.classList.remove('modal-open');
   if (eduState.returnEl) eduState.returnEl.focus();
 }
 
@@ -3230,9 +3699,116 @@ eduOverlay.addEventListener('click', e => { if (e.target === eduOverlay) closeEd
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (!eduOverlay.hidden) closeEduModal();
+  else if (!sourcesOverlay.hidden) closeSources();
   else if (!privOverlay.hidden) closePrivacy();
   else if (pendingCmpStage){ pendingCmpStage = null; syncCardCompareUI(); }
 });
+
+/* ---------- Custom Rounded Glossy Dropdowns (replaces native boxy OS popups) ---------- */
+const allCxMenus = [];
+function closeAllCxMenus(except){
+  allCxMenus.forEach(item => {
+    if (item === except) return;
+    item.menu.hidden = true;
+    item.btn.setAttribute('aria-expanded', 'false');
+  });
+}
+$$('select.select-ctl, select.po-select').forEach(sel => {
+  if (sel.closest('.cx-dd')) return;
+  const wrap = document.createElement('div');
+  const isInline = sel.id === 'bspUnit' || sel.classList.contains('po-select');
+  wrap.className = 'cx-dd' + (isInline ? ' inline' : '');
+  sel.parentNode.insertBefore(wrap, sel);
+  wrap.appendChild(sel);
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'cx-btn';
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  const txt = document.createElement('span');
+  btn.appendChild(txt);
+  btn.insertAdjacentHTML('beforeend', '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+  wrap.appendChild(btn);
+
+  const menu = document.createElement('div');
+  menu.className = 'cx-menu';
+  menu.setAttribute('role', 'listbox');
+  menu.hidden = true;
+  wrap.appendChild(menu);
+
+  const optEls = [...sel.options].map(opt => {
+    const o = document.createElement('button');
+    o.type = 'button';
+    o.className = 'cx-opt';
+    o.setAttribute('role', 'option');
+    o.dataset.val = opt.value;
+    o.innerHTML = `<span>${esc(opt.textContent)}</span><span class="chk" aria-hidden="true"></span>`;
+    o.addEventListener('click', () => {
+      sel.value = opt.value;
+      sel.dispatchEvent(new Event('change', {bubbles:true}));
+      sync();
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      btn.focus();
+    });
+    menu.appendChild(o);
+    return o;
+  });
+
+  const sync = () => {
+    const cur = sel.options[sel.selectedIndex];
+    txt.textContent = cur ? cur.textContent : '';
+    optEls.forEach(o => {
+      const on = o.dataset.val === sel.value;
+      o.setAttribute('aria-selected', on);
+      o.querySelector('.chk').textContent = on ? '✓' : '';
+    });
+  };
+  sync();
+  sel.addEventListener('change', sync);
+  const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  if (desc && desc.set){
+    Object.defineProperty(sel, 'value', {
+      configurable: true,
+      get(){ return desc.get.call(this); },
+      set(v){ desc.set.call(this, v); sync(); }
+    });
+  }
+
+  const entry = { wrap, btn, menu };
+  allCxMenus.push(entry);
+  btn.addEventListener('click', () => {
+    const willOpen = menu.hidden;
+    closeAllCxMenus(willOpen ? entry : null);
+    menu.hidden = !willOpen;
+    btn.setAttribute('aria-expanded', willOpen);
+    if (willOpen){
+      const act = menu.querySelector('[aria-selected="true"]') || optEls[0];
+      if (act) act.focus();
+    }
+  });
+});
+document.addEventListener('pointerdown', e => {
+  if (!e.target.closest('.cx-dd')) closeAllCxMenus();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeAllCxMenus();
+});
+
+/* ---------- theme toggle (memory only, zero storage; printout always white) ---------- */
+const themeBtn = $('#themeBtn');
+if (themeBtn){
+  themeBtn.addEventListener('click', () => {
+    const isLight = document.documentElement.classList.toggle('light');
+    document.documentElement.classList.toggle('dark', !isLight);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = isLight ? '#F1F5F9' : '#070E1B';
+    themeBtn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+    const lbl = themeBtn.querySelector('.theme-label');
+    if (lbl) lbl.textContent = isLight ? 'Dark' : 'Normal';
+  });
+}
 
 /* ---------- boot ---------- */
 buildChart(); updateScores(); setTool('P');
