@@ -324,10 +324,83 @@ textarea:focus{border-color:var(--accent);outline:none}
   gap:14px;
   align-items:stretch;
 }
-.stage-card{padding:14px;display:flex;flex-direction:column;gap:10px;margin:0}
+.stage-card{padding:14px;display:flex;flex-direction:column;gap:10px;margin:0;transition:box-shadow .15s,border-color .15s}
+.stage-card.cmp-picked{outline:2px solid var(--accent);box-shadow:0 0 0 4px rgba(56,189,248,.16)}
 .stage-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .stage-top h2{font-size:14.5px;line-height:1.25}
 .stage-pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.stage-foot{margin-top:auto;padding-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stage-cmp-btn{width:100%;justify-content:center;padding:6px 10px;font-size:12.5px}
+.stage-cmp-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--sky-soft);color:#E0F2FE}
+.edu-zoom{position:relative;cursor:zoom-in;transition:border-color .15s,transform .15s,box-shadow .15s}
+.edu-zoom:hover,.edu-zoom:focus-visible{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.45);outline:none}
+.zoom-tag{
+  position:absolute;right:6px;bottom:6px;padding:2px 7px;border-radius:6px;
+  background:rgba(7,14,27,.84);border:1px solid rgba(56,189,248,.45);
+  color:#E0F2FE;font-size:10.5px;font-weight:600;pointer-events:none;opacity:.88;transition:opacity .15s,background .15s;
+}
+.edu-zoom:hover .zoom-tag{opacity:1;background:rgba(14,116,144,.92)}
+.edu-cmp-banner{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  margin:0 0 12px;padding:9px 14px;border-radius:10px;
+  background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4);font-size:13px;color:#E0F2FE;
+}
+.edu-cmp-banner[hidden]{display:none}
+.edu-overlay{
+  position:fixed;inset:0;z-index:75;background:rgba(4,9,18,.88);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  display:grid;place-items:center;padding:16px;overflow:auto;
+}
+.edu-overlay[hidden]{display:none}
+.edu-modal{
+  width:min(1140px,100%);background:var(--surface);border:1px solid var(--line-2);
+  border-radius:15px;padding:16px 18px;box-shadow:0 24px 64px rgba(0,0,0,.75);
+  display:flex;flex-direction:column;gap:14px;
+}
+.edu-modal.single-mode{width:min(860px,100%)}
+.edu-m-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.edu-m-title{margin:0;font-size:17px;color:var(--ink)}
+.edu-m-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.edu-view-tabs{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px}
+.edu-vtab{
+  padding:5px 10px;border-radius:6px;border:0;background:transparent;color:var(--muted);
+  font-size:12px;font-weight:600;cursor:pointer;
+}
+.edu-vtab[aria-pressed="true"]{background:var(--sky-soft);color:#E0F2FE;border:1px solid rgba(56,189,248,.4)}
+.edu-cmp-bar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:7px;
+  padding:8px 11px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:12.5px;color:var(--ink-2);
+}
+.edu-cmp-bar .btn{padding:4px 10px;font-size:12px}
+.edu-cmp-bar select{
+  background:var(--bg);color:var(--ink);border:1px solid var(--line-2);
+  border-radius:7px;padding:4px 8px;font-size:12.5px;font-weight:600;
+}
+.edu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.edu-grid.single{grid-template-columns:1fr}
+.edu-pane{
+  background:var(--bg);border:1px solid var(--line-2);border-radius:12px;
+  padding:14px;display:flex;flex-direction:column;gap:11px;
+}
+.edu-pane-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.edu-pane-head h3{margin:0;font-size:16px}
+.edu-media{display:grid;gap:12px;align-items:center}
+.edu-media.both-single{grid-template-columns:1.25fr .9fr}
+.edu-media.both-cmp{grid-template-columns:1.2fr .85fr}
+.edu-fig{
+  margin:0;background:#050911;border:1px solid #263B5E;border-radius:10px;
+  padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.edu-fig img{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:6px}
+.edu-media.only-one .edu-fig img{max-height:430px}
+.edu-fig figcaption{font-size:12px;color:var(--accent);font-weight:600;text-align:center}
+.edu-diff{display:grid;gap:6px;margin-top:auto}
+.edu-diff-row{
+  display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;
+  padding:6px 9px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;
+}
+.edu-diff-row b{color:var(--muted);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+.edu-diff-row span{color:var(--ink)}
 .stage-ok{border-top:3px solid var(--ok)}
 .stage-ok .stage-pill{background:var(--ok-soft);color:#34D399}
 .stage-warn{border-top:3px solid var(--warn)}
@@ -390,20 +463,21 @@ textarea:focus{border-color:var(--accent);outline:none}
 .checks{margin:10px 0 0;padding-left:18px;color:var(--ink-2);font-size:14px;display:grid;gap:6px}
 
 /* ---------- TAB 3: Interdental Size Guide ---------- */
+#panel-interdental .panel-head{margin-bottom:10px}
 .tepe-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
-.map-card{padding:16px;position:relative}
-.brushbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:12px}
+.map-card{padding:12px 14px;position:relative}
+.brushbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:8px}
 .bb-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-right:4px}
 .bb{
   display:inline-flex;align-items:center;gap:6px;
-  padding:6px 10px;border-radius:8px;border:1.5px solid var(--line-2);
+  padding:5px 9px;border-radius:8px;border:1.5px solid var(--line-2);
   background:var(--surface-2);font-size:13px;font-weight:600;
 }
 .bb:hover{border-color:var(--accent)}
 .bb[aria-pressed="true"]{border-color:var(--accent);background:var(--sky-soft);color:#E0F2FE}
 .map-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .map-tools .push{margin-left:auto}
-.mode-hint{font-size:13px;color:var(--muted);margin:10px 0 12px}
+.mode-hint{font-size:12.5px;color:var(--muted);margin:6px 0 8px}
 .mode-hint.active{color:var(--accent);font-weight:600}
 .map-scroll{
   overflow-x:auto;
@@ -412,7 +486,12 @@ textarea:focus{border-color:var(--accent);outline:none}
   background:#070E1B;
   padding:6px;
 }
-.map-inner{min-width:740px}
+.map-inner{
+  min-width:500px;
+  max-width:max(500px,min(650px,calc((100vh - 285px) * 16 / 9)));
+  margin:0 auto;
+}
+.map-card > .hint{margin:6px 0 0;text-align:center}
 .arch-stage{
   position:relative;
   width:100%;
@@ -770,7 +849,7 @@ body.modal-open{overflow:hidden}
 }
 @media (max-width:900px){
   .metrics-row{grid-template-columns:1fr}
-  .explain-2{grid-template-columns:1fr}
+  .explain-2,.edu-grid,.edu-media.both-single,.edu-media.both-cmp{grid-template-columns:1fr}
 }
 @media (max-width:680px){
   .chart{grid-template-columns:1fr}
@@ -782,7 +861,7 @@ body.modal-open{overflow:hidden}
 @media print{
   @page{size:A4;margin:8mm}
   html,body{background:#ffffff!important}
-  body::before,.app,.toast{display:none!important}
+  body::before,.app,.toast,.priv-overlay,.edu-overlay{display:none!important}
   .print-overlay{display:block!important;position:static;background:none;overflow:visible;padding:0}
   .po-bar{display:none}
   .paper{width:auto;margin:0;padding:0;box-shadow:none}
@@ -936,78 +1015,103 @@ body.modal-open{overflow:hidden}
         <div>
           <p class="eyebrow">Patient education &amp; radiographic correlation</p>
           <h1 class="title">Understanding Gum Disease &amp; Alveolar Bone Levels</h1>
-          <p class="lede">Smooth, intact tooth anatomy across all stages — showing how gingiva, plaque/calculus, PDL, and alveolar bone change alongside bitewing radiographs.</p>
+          <p class="lede">Click any bitewing X-ray or tooth diagram to enlarge it for patients, or click <strong>Compare</strong> on any two stages to view them side-by-side.</p>
         </div>
       </div>
 
+      <div class="edu-cmp-banner" id="eduCmpBanner" hidden>
+        <span id="eduCmpText">Select a second stage to compare side-by-side.</span>
+        <button class="btn ghost" type="button" id="eduCmpCancel" style="padding:4px 10px;font-size:12px">Cancel</button>
+      </div>
+
       <!-- 4 Stages Grid -->
-      <div class="prog-grid">
+      <div class="prog-grid" id="eduProgGrid">
         <!-- Stage 1: Clinical Gingival Health (Green) -->
-        <article class="card stage-card stage-ok">
+        <article class="card stage-card stage-ok" data-stage-card="1">
           <div class="stage-top"><h2>1. Clinical Gingival Health</h2><span class="stage-pill">Healthy</span></div>
-          <div class="rad-inset">
+          <div class="rad-inset edu-zoom" data-stage="1" data-focus="rad" role="button" tabindex="0" aria-label="Enlarge Clinical Gingival Health bitewing radiograph">
             <img src="assets/rad-healthy.jpg" alt="Clinical Gingival Health bitewing radiograph showing normal bone height and no bone loss" loading="lazy">
+            <span class="zoom-tag">Enlarge</span>
           </div>
           <p class="rad-cap">Bitewing: Normal bone height (no bone loss)</p>
-          <div class="asset-frame">
+          <div class="asset-frame edu-zoom" data-stage="1" data-focus="anat" role="button" tabindex="0" aria-label="Enlarge Clinical Gingival Health tooth cross-section">
             <img src="assets/stage1-anat.jpg" alt="Clinical Gingival Health cross-section showing healthy pink gums, intact PDL, and normal bone level" loading="lazy">
+            <span class="zoom-tag">Enlarge</span>
           </div>
           <ul class="stage-bullets">
             <li>Pink, firm gums fitting snugly</li>
             <li>No bleeding on brushing/probing (BoP &lt;10%)</li>
             <li>Normal alveolar bone level (100% intact) &amp; intact PDL</li>
           </ul>
+          <div class="stage-foot">
+            <button class="btn ghost stage-cmp-btn" type="button" data-cmp="1" aria-pressed="false">Compare</button>
+          </div>
         </article>
 
         <!-- Stage 2: Gingivitis (Amber) -->
-        <article class="card stage-card stage-warn">
+        <article class="card stage-card stage-warn" data-stage-card="2">
           <div class="stage-top"><h2>2. Gingivitis</h2><span class="stage-pill">Reversible</span></div>
-          <div class="rad-inset">
+          <div class="rad-inset edu-zoom" data-stage="2" data-focus="rad" role="button" tabindex="0" aria-label="Enlarge Gingivitis bitewing radiograph">
             <img src="assets/rad-healthy.jpg" alt="Gingivitis bitewing radiograph showing normal bone height and no bone loss" loading="lazy">
+            <span class="zoom-tag">Enlarge</span>
           </div>
           <p class="rad-cap">Bitewing: Normal bone height (no bone loss)</p>
-          <div class="asset-frame">
+          <div class="asset-frame edu-zoom" data-stage="2" data-focus="anat" role="button" tabindex="0" aria-label="Enlarge Gingivitis tooth cross-section">
             <img src="assets/stage2-anat.jpg" alt="Gingivitis cross-section showing inflamed red swollen margins, cervical plaque, and 100% intact bone" loading="lazy">
+            <span class="zoom-tag">Enlarge</span>
           </div>
           <ul class="stage-bullets">
             <li>Inflamed, red, swollen gingival margins</li>
             <li>Plaque at cervical margin; bleeds on brushing/probing</li>
             <li>Bone levels remain 100% normal (reversible)</li>
           </ul>
+          <div class="stage-foot">
+            <button class="btn ghost stage-cmp-btn" type="button" data-cmp="2" aria-pressed="false">Compare</button>
+          </div>
         </article>
 
         <!-- Stage 3: Periodontitis (Mild to Moderate) (Orange) -->
-        <article class="card stage-card stage-orange">
+        <article class="card stage-card stage-orange" data-stage-card="3">
           <div class="stage-top"><h2>3. Periodontitis (Mild to Moderate)</h2><span class="stage-pill">Mild–Mod Loss</span></div>
-          <div class="rad-inset">
+          <div class="rad-inset edu-zoom" data-stage="3" data-focus="rad" role="button" tabindex="0" aria-label="Enlarge Mild to Moderate Periodontitis bitewing radiograph">
             <img src="assets/rad-mild-mod.jpg" alt="Mild to moderate periodontitis bitewing radiograph showing mild horizontal alveolar bone loss" loading="lazy">
+            <span class="zoom-tag">Enlarge</span>
           </div>
           <p class="rad-cap">Bitewing: Mild to moderate horizontal bone loss</p>
-          <div class="asset-frame">
+          <div class="asset-frame edu-zoom" data-stage="3" data-focus="anat" role="button" tabindex="0" aria-label="Enlarge Mild to Moderate Periodontitis tooth cross-section">
             <img src="assets/stage3-anat.jpg" alt="Periodontitis Mild to Moderate cross-section showing attachment loss, subgingival calculus, and mild to moderate horizontal bone loss" loading="lazy">
+            <span class="zoom-tag">Enlarge</span>
           </div>
           <ul class="stage-bullets">
             <li>Attachment loss &amp; periodontal pocket formation</li>
             <li>Subgingival calculus on intact root surface</li>
             <li>Mild to moderate horizontal bone loss</li>
           </ul>
+          <div class="stage-foot">
+            <button class="btn ghost stage-cmp-btn" type="button" data-cmp="3" aria-pressed="false">Compare</button>
+          </div>
         </article>
 
         <!-- Stage 4: Severe Periodontitis (Crimson) -->
-        <article class="card stage-card stage-bad">
+        <article class="card stage-card stage-bad" data-stage-card="4">
           <div class="stage-top"><h2>4. Severe Periodontitis</h2><span class="stage-pill">Severe Loss</span></div>
-          <div class="rad-inset">
+          <div class="rad-inset edu-zoom" data-stage="4" data-focus="rad" role="button" tabindex="0" aria-label="Enlarge Severe Periodontitis bitewing radiograph">
             <img src="assets/rad-severe.jpg" alt="Severe periodontitis bitewing radiograph showing severe alveolar bone loss" loading="lazy">
+            <span class="zoom-tag">Enlarge</span>
           </div>
           <p class="rad-cap">Bitewing: Severe alveolar bone loss</p>
-          <div class="asset-frame">
+          <div class="asset-frame edu-zoom" data-stage="4" data-focus="anat" role="button" tabindex="0" aria-label="Enlarge Severe Periodontitis tooth cross-section">
             <img src="assets/stage4-anat.jpg" alt="Severe Periodontitis cross-section showing attachment loss, recession, calculus, and severe bone loss" loading="lazy">
+            <span class="zoom-tag">Enlarge</span>
           </div>
           <ul class="stage-bullets">
             <li>Attachment loss, pocketing &amp; gingival recession</li>
             <li>Severe horizontal bone loss past mid-root</li>
             <li>Increased tooth mobility due to lost support</li>
           </ul>
+          <div class="stage-foot">
+            <button class="btn ghost stage-cmp-btn" type="button" data-cmp="4" aria-pressed="false">Compare</button>
+          </div>
         </article>
       </div>
 
@@ -1476,6 +1580,24 @@ body.modal-open{overflow:hidden}
     <span>Perio &amp; Oral Hygiene Assistant runs entirely in your browser. No cookies, no storage, no network requests. Refreshing the page wipes everything.</span>
     <button class="link-btn" type="button" id="openPrivacyFoot">About &amp; GDPR Privacy Notice</button>
   </footer>
+</div>
+
+<div class="edu-overlay" id="eduOverlay" hidden>
+  <div class="edu-modal" id="eduModal" role="dialog" aria-modal="true" aria-labelledby="eduModalTitle">
+    <div class="edu-m-head">
+      <h2 class="edu-m-title" id="eduModalTitle">Stage View</h2>
+      <div class="edu-m-controls">
+        <div class="edu-view-tabs" role="group" aria-label="Image view">
+          <button class="edu-vtab" type="button" data-edu-view="both" aria-pressed="true">Both Images</button>
+          <button class="edu-vtab" type="button" data-edu-view="rad" aria-pressed="false">Bitewing X-ray</button>
+          <button class="edu-vtab" type="button" data-edu-view="anat" aria-pressed="false">Tooth Graphic</button>
+        </div>
+        <button class="btn" type="button" id="eduCloseBtn">Close</button>
+      </div>
+    </div>
+    <div class="edu-cmp-bar" id="eduCmpBar"></div>
+    <div class="edu-grid" id="eduModalGrid"></div>
+  </div>
 </div>
 
 <div class="priv-overlay" id="privacyOverlay" hidden>
@@ -2934,13 +3056,183 @@ window.addEventListener('afterprint', () => { if (autoOpened){ overlay.hidden = 
 
 const privOverlay = $('#privacyOverlay'); let privReturn = null;
 function openPrivacy(btn){ privReturn = btn; privOverlay.hidden = false; document.body.classList.add('modal-open'); $('#closePrivacyBtn').focus(); }
-function closePrivacy(){ privOverlay.hidden = true; if (overlay.hidden) document.body.classList.remove('modal-open'); if (privReturn) privReturn.focus(); }
+function closePrivacy(){ privOverlay.hidden = true; if (overlay.hidden && eduOverlay.hidden) document.body.classList.remove('modal-open'); if (privReturn) privReturn.focus(); }
 $('#openPrivacyTop').addEventListener('click', e => openPrivacy(e.currentTarget));
 $('#openPrivacyFoot').addEventListener('click', e => openPrivacy(e.currentTarget));
 $('#closePrivacyBtn').addEventListener('click', closePrivacy);
 $('#privOkBtn').addEventListener('click', closePrivacy);
 privOverlay.addEventListener('click', e => { if (e.target === privOverlay) closePrivacy(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !privOverlay.hidden) closePrivacy(); });
+
+/* ---------- Tab 2: Patient Education Enlarge & Side-by-Side Comparison ---------- */
+const EDU_STAGE_DATA = {
+  1: {
+    id:1, title:'1. Clinical Gingival Health', short:'1. Healthy', pill:'Healthy', cls:'stage-ok',
+    rad:'assets/rad-healthy.jpg', radCap:'Bitewing: Normal bone height (1–2 mm below CEJ, intact crest)',
+    anat:'assets/stage1-anat.jpg', anatCap:'Cross-section: Firm pink gums & 100% intact bone',
+    gums:'Pink, firm, stippled gums fitting snugly around the tooth',
+    bleed:'No bleeding on brushing or probing (BoP <10%); healthy sulcus',
+    bone:'100% intact alveolar bone level & intact periodontal ligament (PDL)',
+    aim:'Maintain daily brushing & interdental cleaning to keep gums healthy'
+  },
+  2: {
+    id:2, title:'2. Gingivitis', short:'2. Gingivitis', pill:'Reversible', cls:'stage-warn',
+    rad:'assets/rad-healthy.jpg', radCap:'Bitewing: Bone height remains 100% normal (no bone loss)',
+    anat:'assets/stage2-anat.jpg', anatCap:'Cross-section: Inflamed swollen gums, cervical plaque, intact bone',
+    gums:'Red, swollen, inflamed gingival margins caused by plaque biofilm',
+    bleed:'Bleeds on brushing/probing; false pocketing from gum swelling only',
+    bone:'100% intact alveolar bone — zero permanent bone or attachment loss',
+    aim:'100% reversible: daily plaque removal & hygiene care restore full health'
+  },
+  3: {
+    id:3, title:'3. Periodontitis (Mild to Moderate)', short:'3. Mild–Mod Periodontitis', pill:'Mild–Mod Loss', cls:'stage-orange',
+    rad:'assets/rad-mild-mod.jpg', radCap:'Bitewing: Mild to moderate horizontal crestal bone loss',
+    anat:'assets/stage3-anat.jpg', anatCap:'Cross-section: Subgingival calculus, pocket & horizontal bone loss',
+    gums:'Inflamed margins with subgingival plaque & calculus below the gumline',
+    bleed:'True periodontal pocket formation & attachment loss along the root',
+    bone:'Permanent mild-to-moderate horizontal alveolar bone loss (coronal/mid root)',
+    aim:'Irreversible bone loss — professional debridement & home care stabilise levels'
+  },
+  4: {
+    id:4, title:'4. Severe Periodontitis', short:'4. Severe Periodontitis', pill:'Severe Loss', cls:'stage-bad',
+    rad:'assets/rad-severe.jpg', radCap:'Bitewing: Severe horizontal bone loss extending past mid-root',
+    anat:'assets/stage4-anat.jpg', anatCap:'Cross-section: Recession, deep attachment loss & severe bone loss',
+    gums:'Gingival recession, exposed root surfaces & deep subgingival deposits',
+    bleed:'Advanced attachment loss, deep pocketing & risk of tooth mobility/drifting',
+    bone:'Severe alveolar bone loss extending to mid-root / apical third of root',
+    aim:'Intensive periodontal therapy & strict daily interdental care to prevent tooth loss'
+  }
+};
+
+const eduOverlay = $('#eduOverlay'), eduModal = $('#eduModal'), eduModalGrid = $('#eduModalGrid'), eduCmpBar = $('#eduCmpBar');
+let eduState = { left:1, right:null, view:'both', returnEl:null }, pendingCmpStage = null;
+
+function syncCardCompareUI(){
+  const banner = $('#eduCmpBanner'), txt = $('#eduCmpText');
+  $$('[data-stage-card]').forEach(card => {
+    const id = +card.dataset.stageCard;
+    card.classList.toggle('cmp-picked', pendingCmpStage === id);
+  });
+  $$('[data-cmp]').forEach(btn => {
+    const id = +btn.dataset.cmp;
+    const isPicked = pendingCmpStage === id;
+    btn.setAttribute('aria-pressed', isPicked);
+    btn.textContent = isPicked ? 'Selected (1/2) ✓' : (pendingCmpStage ? `Compare with #${pendingCmpStage}` : 'Compare');
+  });
+  if (pendingCmpStage){
+    banner.hidden = false;
+    txt.innerHTML = `Comparing <strong>${esc(EDU_STAGE_DATA[pendingCmpStage].title)}</strong> — click <strong>Compare</strong> on any other stage below to view them side-by-side.`;
+  } else {
+    banner.hidden = true;
+  }
+}
+
+function eduPaneMarkup(st, isCompare){
+  const showRad = eduState.view !== 'anat', showAnat = eduState.view !== 'rad';
+  const mediaCls = (showRad && showAnat) ? (isCompare ? 'both-cmp' : 'both-single') : 'only-one';
+  return `<section class="edu-pane ${st.cls}">
+    <div class="edu-pane-head"><h3>${esc(st.title)}</h3><span class="stage-pill">${esc(st.pill)}</span></div>
+    <div class="edu-media ${mediaCls}">
+      ${showRad ? `<figure class="edu-fig"><img src="${st.rad}" alt="${esc(st.title)} bitewing X-ray"><figcaption>${esc(st.radCap)}</figcaption></figure>` : ''}
+      ${showAnat ? `<figure class="edu-fig"><img src="${st.anat}" alt="${esc(st.title)} cross-section"><figcaption>${esc(st.anatCap)}</figcaption></figure>` : ''}
+    </div>
+    <div class="edu-diff">
+      <div class="edu-diff-row"><b>Gums</b><span>${esc(st.gums)}</span></div>
+      <div class="edu-diff-row"><b>Pockets / BoP</b><span>${esc(st.bleed)}</span></div>
+      <div class="edu-diff-row"><b>Bone Level</b><span>${esc(st.bone)}</span></div>
+      <div class="edu-diff-row"><b>Clinical Aim</b><span>${esc(st.aim)}</span></div>
+    </div>
+  </section>`;
+}
+
+function renderEduModal(){
+  const isCompare = !!eduState.right;
+  const L = EDU_STAGE_DATA[eduState.left];
+  const R = isCompare ? EDU_STAGE_DATA[eduState.right] : null;
+  eduModal.classList.toggle('single-mode', !isCompare);
+  eduModalGrid.classList.toggle('single', !isCompare);
+  $('#eduModalTitle').textContent = isCompare ? `Side-by-Side Comparison: ${L.short} vs ${R.short}` : L.title;
+  $$('[data-edu-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.eduView === eduState.view));
+
+  if (!isCompare){
+    const others = [1,2,3,4].filter(n => n !== L.id);
+    eduCmpBar.innerHTML = `<span>Compare side-by-side with:</span>`
+      + others.map(n => `<button class="btn ghost" type="button" data-modal-cmp="${n}">${esc(EDU_STAGE_DATA[n].short)}</button>`).join('');
+    eduModalGrid.innerHTML = eduPaneMarkup(L, false);
+  } else {
+    const opts = sel => [1,2,3,4].map(n => `<option value="${n}"${n === sel ? ' selected' : ''}>${esc(EDU_STAGE_DATA[n].title)}</option>`).join('');
+    eduCmpBar.innerHTML = `<label>Left: <select id="eduSelL" aria-label="Left comparison stage">${opts(L.id)}</select></label>`
+      + `<span style="color:var(--accent);font-weight:700">vs</span>`
+      + `<label>Right: <select id="eduSelR" aria-label="Right comparison stage">${opts(R.id)}</select></label>`
+      + `<button class="btn ghost" type="button" id="eduSwapBtn">Swap</button>`
+      + `<button class="btn ghost" type="button" id="eduSingleBtn" style="margin-left:auto">Single stage view</button>`;
+    eduModalGrid.innerHTML = eduPaneMarkup(L, true) + eduPaneMarkup(R, true);
+  }
+}
+
+function openEduSingle(stageId, viewFocus, triggerEl){
+  eduState = { left:stageId, right:null, view:viewFocus || 'both', returnEl:triggerEl || null };
+  renderEduModal();
+  eduOverlay.hidden = false;
+  document.body.classList.add('modal-open');
+  $('#eduCloseBtn').focus();
+}
+
+function openEduCompare(stageA, stageB, triggerEl){
+  eduState = { left:stageA, right:stageB, view:'both', returnEl:triggerEl || null };
+  pendingCmpStage = null;
+  syncCardCompareUI();
+  renderEduModal();
+  eduOverlay.hidden = false;
+  document.body.classList.add('modal-open');
+  $('#eduCloseBtn').focus();
+}
+
+function closeEduModal(){
+  if (eduOverlay.hidden) return;
+  eduOverlay.hidden = true;
+  if (overlay.hidden && privOverlay.hidden) document.body.classList.remove('modal-open');
+  if (eduState.returnEl) eduState.returnEl.focus();
+}
+
+$('#eduProgGrid').addEventListener('click', e => {
+  const zoomEl = e.target.closest('.edu-zoom');
+  if (zoomEl){
+    openEduSingle(+zoomEl.dataset.stage, zoomEl.dataset.focus, zoomEl);
+    return;
+  }
+  const cmpBtn = e.target.closest('[data-cmp]');
+  if (cmpBtn){
+    const st = +cmpBtn.dataset.cmp;
+    if (!pendingCmpStage){ pendingCmpStage = st; syncCardCompareUI(); }
+    else if (pendingCmpStage === st){ pendingCmpStage = null; syncCardCompareUI(); }
+    else { openEduCompare(pendingCmpStage, st, cmpBtn); }
+  }
+});
+$('#eduProgGrid').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const zoomEl = e.target.closest('.edu-zoom');
+  if (zoomEl){ e.preventDefault(); openEduSingle(+zoomEl.dataset.stage, zoomEl.dataset.focus, zoomEl); }
+});
+$('#eduCmpCancel').addEventListener('click', () => { pendingCmpStage = null; syncCardCompareUI(); });
+$$('[data-edu-view]').forEach(btn => btn.addEventListener('click', () => { eduState.view = btn.dataset.eduView; renderEduModal(); }));
+eduCmpBar.addEventListener('click', e => {
+  const mBtn = e.target.closest('[data-modal-cmp]');
+  if (mBtn){ eduState.right = +mBtn.dataset.modalCmp; eduState.view = 'both'; renderEduModal(); return; }
+  if (e.target.closest('#eduSwapBtn')){ const tmp = eduState.left; eduState.left = eduState.right; eduState.right = tmp; renderEduModal(); return; }
+  if (e.target.closest('#eduSingleBtn')){ eduState.right = null; renderEduModal(); }
+});
+eduCmpBar.addEventListener('change', e => {
+  if (e.target.id === 'eduSelL'){ eduState.left = +e.target.value; renderEduModal(); }
+  else if (e.target.id === 'eduSelR'){ eduState.right = +e.target.value; renderEduModal(); }
+});
+$('#eduCloseBtn').addEventListener('click', closeEduModal);
+eduOverlay.addEventListener('click', e => { if (e.target === eduOverlay) closeEduModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!eduOverlay.hidden) closeEduModal();
+  else if (!privOverlay.hidden) closePrivacy();
+  else if (pendingCmpStage){ pendingCmpStage = null; syncCardCompareUI(); }
+});
 
 /* ---------- boot ---------- */
 buildChart(); updateScores(); setTool('P');
