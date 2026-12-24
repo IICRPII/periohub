@@ -1,0 +1,2953 @@
+<!doctype html>
+<html lang="en-GB" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070E1B">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perio &amp; Oral Hygiene Assistant</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* OLED Dark Widescreen Layout: full-bleed viewport width, high-contrast surfaces (#070E1B / #0B162A / #12223F),
+   4 clinical tabs, and isolated white A4 print sheet when printing patient handouts. */
+:root{
+  color-scheme:dark;
+  --bg:#070E1B;
+  --surface:#0B162A;
+  --surface-2:#12223F;
+  --surface-3:#182D52;
+  --ink:#F1F5F9;
+  --ink-2:#CBD5E1;
+  --muted:#94A3B8;
+  --line:#1E355C;
+  --line-2:#2C4A7E;
+
+  --accent:#38BDF8;
+  --accent-ink:#041220;
+  --accent-hover:#7DD3FC;
+  --sky:#38BDF8;
+  --sky-soft:rgba(56,189,248,.14);
+  --sky-line:rgba(56,189,248,.34);
+
+  --plaque:#F59E0B;
+  --plaque-line:#D97706;
+  --plaque-soft:rgba(245,158,11,.16);
+  --plaque-1:#FDE68A;
+
+  --bleed:#EF4444;
+  --bleed-soft:rgba(239,68,68,.16);
+
+  --ok:#10B981;
+  --ok-soft:rgba(16,185,129,.15);
+  --warn:#F59E0B;
+  --warn-soft:rgba(245,158,11,.15);
+  --orange:#F97316;
+  --orange-soft:rgba(249,115,22,.16);
+  --bad:#EF4444;
+  --bad-soft:rgba(239,68,68,.16);
+
+  --seg:#12223F;
+  --seg-hover:#1A3058;
+  --seg-line:#2C4A7E;
+  --plate:#0E1B33;
+  --plate-line:#253E6C;
+
+  --shadow:0 4px 20px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.35);
+  --font:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;
+  --font-display:"Segoe UI Variable Display","Segoe UI",Inter,system-ui,-apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+  --r:14px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+img,svg{max-width:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mono{font-family:var(--mono)}
+.tabular{font-variant-numeric:tabular-nums}
+
+/* Full-width edge-to-edge responsive shell */
+.wrap{
+  width:100%;
+  max-width:100%;
+  margin:0 auto;
+  padding-left:max(clamp(12px,2vw,28px),env(safe-area-inset-left,0px));
+  padding-right:max(clamp(12px,2vw,28px),env(safe-area-inset-right,0px));
+}
+
+/* ---------- top bar ---------- */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.topbar{
+  position:sticky;
+  top:env(safe-area-inset-top,0px);
+  z-index:25;
+  background:rgba(11,22,42,.92);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand-row{display:flex;align-items:center;gap:14px;padding-block:10px 8px}
+.logo{
+  width:40px;height:40px;border-radius:11px;
+  background:linear-gradient(135deg,rgba(56,189,248,.22),rgba(16,185,129,.18));
+  border:1px solid var(--sky-line);
+  color:var(--accent);
+  display:grid;place-items:center;flex:none;
+}
+.brand{min-width:0}
+.brand-name{margin:0;font:700 18px/1.2 var(--font-display);letter-spacing:-.01em;color:var(--ink)}
+.brand-sub{margin:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spacer{flex:1}
+
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:-1px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  appearance:none;border:0;background:none;
+  padding:10px 16px 11px;
+  font-weight:600;font-size:14px;color:var(--muted);
+  border-bottom:2.5px solid transparent;
+  white-space:nowrap;border-radius:8px 8px 0 0;
+  transition:color .15s,background-color .15s,border-color .15s;
+}
+.tab:hover{color:var(--ink);background:var(--surface-2)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);background:rgba(56,189,248,.07)}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);
+  padding:8px 14px;border-radius:9px;font-weight:600;font-size:13.5px;line-height:1.2;white-space:nowrap;
+  transition:border-color .15s,background-color .15s,color .15s;
+}
+.btn:hover{border-color:var(--accent);background:var(--surface-3);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-ink)}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.ghost:hover{background:var(--surface-2);border-color:var(--line-2)}
+.btn[data-armed]{background:var(--bad-soft);border-color:var(--bad);color:#FCA5A5}
+.btn svg{flex:none}
+
+/* ---------- GDPR band ---------- */
+.gdpr{
+  display:flex;gap:10px;align-items:center;
+  background:rgba(56,189,248,.09);
+  border:1px solid var(--sky-line);
+  color:var(--ink-2);
+  border-radius:10px;
+  padding:10px 16px;
+  font-size:13.5px;
+  margin-top:14px;
+}
+.gdpr svg{flex:none;color:var(--accent)}
+.gdpr strong{color:var(--accent)}
+.gdpr p{margin:0}
+
+/* ---------- panels & cards ---------- */
+main{padding-block:0 36px}
+.panel-head{padding-block:18px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
+.eyebrow{margin:0 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.title{margin:0;font:700 clamp(22px,2.2vw,28px)/1.2 var(--font-display);letter-spacing:-.015em;text-wrap:balance}
+.lede{margin:4px 0 0;color:var(--muted);max-width:76ch;font-size:14.5px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card h2{margin:0;font-size:15px;font-weight:700;line-height:1.3}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+/* ---------- TAB 1: compact horizontal metrics + low-scroll tooth grid + bottom tool bar ---------- */
+.score-stack{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+
+.control-bar{
+  padding:10px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  background:var(--surface);
+}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+.toolbar .push{margin-left:auto}
+.tool{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 12px;border-radius:9px;
+  border:1.5px solid var(--line-2);
+  background:var(--surface-2);
+  font-weight:600;font-size:13px;
+  transition:border-color .15s,background-color .15s,box-shadow .15s;
+}
+.tool:hover{background:var(--surface-3)}
+.tool kbd{
+  font:700 11px var(--mono);padding:2px 6px;border-radius:5px;
+  border:1px solid var(--line-2);color:var(--muted);background:var(--bg);
+}
+.tool[aria-pressed="true"].tool-p{
+  background:var(--plaque-soft);border-color:var(--plaque);color:#FDE68A;
+  box-shadow:0 0 0 1px rgba(245,158,11,.35),0 0 16px rgba(245,158,11,.18);
+}
+.tool[aria-pressed="true"].tool-b{
+  background:var(--bleed-soft);border-color:var(--bleed);color:#FCA5A5;
+  box-shadow:0 0 0 1px rgba(239,68,68,.35),0 0 16px rgba(239,68,68,.18);
+}
+.tool[aria-pressed="true"].tool-e{
+  background:var(--surface-3);border-color:var(--accent);color:var(--accent);
+}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.sw-p{background:var(--plaque)}
+.sw-p1{background:var(--plaque-1);box-shadow:inset 0 0 0 1.5px var(--plaque)}
+.sw-b{background:var(--bleed)}
+.sw-e{border:2px solid var(--muted)}
+
+/* Top Metrics Horizontal Row */
+.metrics-row{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.tile{padding:11px 15px;display:flex;flex-direction:column;justify-content:space-between}
+.tile-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.tile h2{
+  font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  line-height:1.3;display:flex;align-items:center;gap:6px;font-weight:700;
+}
+.pill{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.tile[data-band="ok"] .pill{background:var(--ok-soft);color:#34D399;border:1px solid rgba(16,185,129,.35)}
+.tile[data-band="warn"] .pill{background:var(--warn-soft);color:#FCD34D;border:1px solid rgba(245,158,11,.35)}
+.tile[data-band="bad"] .pill{background:var(--bad-soft);color:#FCA5A5;border:1px solid rgba(239,68,68,.35)}
+.tile[data-band="none"] .pill{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+
+.tile-val{margin-top:5px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.big{font:750 31px/1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tile[data-band="ok"] .big{color:#34D399}
+.tile[data-band="warn"] .big{color:#FBBF24}
+.tile[data-band="bad"] .big{color:#F87171}
+.tile[data-band="none"] .big{color:var(--muted)}
+.frac{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+
+.meter{
+  position:relative;height:7px;border-radius:999px;
+  background:var(--bg);border:1px solid var(--line);
+  margin-top:8px;overflow:hidden;
+}
+.meter .fill{display:block;height:100%;width:0%;border-radius:999px;transition:width .2s ease,background-color .2s ease}
+.tile[data-band="ok"] .fill{background:var(--ok)}
+.tile[data-band="warn"] .fill{background:var(--warn)}
+.tile[data-band="bad"] .fill{background:var(--bad)}
+.meter i{position:absolute;top:0;bottom:0;width:2px;background:rgba(241,245,249,.4);z-index:2}
+.target{margin:6px 0 0;font-size:11.5px;color:var(--muted)}
+.assessed-meta{margin-top:8px;font-size:12.5px;color:var(--ink-2)}
+.assessed-meta b{color:var(--accent)}
+
+/* Center Scoring Area (compact verticality) */
+.work{padding:12px 16px}
+.chart{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px}
+.arch-label{
+  grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent);
+  display:flex;align-items:center;gap:10px;margin-top:2px;
+}
+.arch-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.tooth{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:8px 8px;border-radius:11px;min-width:0;
+  background:rgba(18,34,63,.42);border:1px solid var(--line);
+  transition:border-color .15s,background-color .15s;
+}
+.tooth:hover{border-color:var(--line-2);background:rgba(18,34,63,.65)}
+.tooth-name{
+  font-size:12.5px;color:var(--ink);font-weight:650;text-align:center;line-height:1.2;
+  display:flex;align-items:center;gap:6px;
+}
+.ring{
+  width:100%;max-width:146px;height:auto;display:block;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:visible;
+}
+.seg{cursor:pointer;outline:none}
+.seg path{fill:var(--seg);stroke:var(--seg-line);stroke-width:1.4;transition:fill .12s ease,stroke .12s ease,filter .12s ease}
+.seg:hover path{fill:var(--seg-hover);stroke:var(--accent)}
+.seg.p1 path{fill:rgba(253,230,138,.28);stroke:#F59E0B;stroke-width:1.8;filter:drop-shadow(0 0 5px rgba(245,158,11,.35))}
+.seg.p2 path{fill:rgba(245,158,11,.88);stroke:#FDE68A;stroke-width:1.8;filter:drop-shadow(0 0 8px rgba(245,158,11,.5))}
+.pcode{font:800 12px var(--font);fill:#070E1B;pointer-events:none}
+.seg.p1 .pcode{fill:#FDE68A}
+.seg.has-b path{stroke:#EF4444;stroke-width:2.6;filter:drop-shadow(0 0 7px rgba(239,68,68,.55))}
+.seg .bdot{fill:#EF4444;stroke:#070E1B;stroke-width:1.6;opacity:0;transition:opacity .12s ease}
+.seg.has-b .bdot{opacity:1}
+.seg:focus-visible path{stroke:var(--accent);stroke-width:3}
+.slbl{fill:var(--muted);font:700 10.5px var(--font)}
+.hub{fill:var(--surface);stroke:var(--line-2);stroke-width:1.4}
+.tnum{fill:var(--ink);font:750 15px var(--font-display);pointer-events:none}
+.tooth:not(.is-missing) .hub{cursor:pointer}
+.tooth:not(.is-missing) .hub:hover{stroke:var(--accent)}
+#chart.wiping,#chart.wiping .seg,#chart.wiping .hub{cursor:crosshair}
+.tooth.is-missing{opacity:.48}
+.tooth.is-missing .ring{filter:grayscale(1)}
+.tooth.is-missing .seg{pointer-events:none}
+.tooth.is-missing .tooth-name{color:var(--muted)}
+
+.miss,.switch-row{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);cursor:pointer;position:relative}
+.miss input,.switch-row input{position:absolute;opacity:0;width:1px;height:1px}
+.switch{width:32px;height:18px;border-radius:999px;background:var(--line-2);position:relative;transition:background .15s;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.45);transition:transform .15s}
+input:checked + .switch{background:var(--accent)}
+input:checked + .switch::after{transform:translateX(14px);background:#041220}
+input:focus-visible + .switch{outline:2px solid var(--accent);outline-offset:2px}
+
+.key-row{
+  display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);
+  padding-top:8px;border-top:1px solid var(--line);
+}
+.key-row span{display:inline-flex;align-items:center;gap:6px}
+
+/* Clinical Notes Card */
+.notes{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.notes-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.field-label{font-size:13px;font-weight:600;color:var(--ink-2)}
+textarea{
+  width:100%;background:var(--bg);border:1px solid var(--line-2);border-radius:9px;
+  padding:10px 12px;color:var(--ink);font-size:13.5px;line-height:1.5;resize:vertical;
+}
+#summary{font-family:var(--mono);font-size:13px;color:var(--ink);cursor:default}
+textarea:focus{border-color:var(--accent);outline:none}
+.clin-addons{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.addon-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;
+  background:var(--surface-2);border:1px solid var(--line-2);font-size:12.5px;color:var(--ink-2);
+  cursor:pointer;user-select:none;transition:border-color .15s,background .15s,color .15s;
+}
+.addon-chip:hover{border-color:var(--accent);color:var(--ink)}
+.addon-chip:has(input:checked){background:var(--sky-soft);border-color:var(--accent);color:#E0F2FE;font-weight:600}
+.addon-chip input{accent-color:var(--accent);width:14px;height:14px;margin:0}
+
+/* ---------- TAB 2: 5-Column Gum Disease Progression & Radiographs ---------- */
+.prog-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+  align-items:stretch;
+}
+.stage-card{padding:14px;display:flex;flex-direction:column;gap:10px;margin:0}
+.stage-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.stage-top h2{font-size:14.5px;line-height:1.25}
+.stage-pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.stage-ok{border-top:3px solid var(--ok)}
+.stage-ok .stage-pill{background:var(--ok-soft);color:#34D399}
+.stage-warn{border-top:3px solid var(--warn)}
+.stage-warn .stage-pill{background:var(--warn-soft);color:#FCD34D}
+.stage-orange{border-top:3px solid var(--orange)}
+.stage-orange .stage-pill{background:var(--orange-soft);color:#FDBA74}
+.stage-bad{border-top:3px solid var(--bad)}
+.stage-bad .stage-pill{background:var(--bad-soft);color:#FCA5A5}
+
+
+.plate{
+  background:radial-gradient(circle at 50% 35%,#132746,#070E1B);
+  border:1px solid var(--plate-line);
+  border-radius:10px;
+  overflow:hidden;
+  padding:4px;
+}
+.plate svg{display:block;width:100%;height:auto}
+.asset-frame{
+  background:#091220;
+  border:1px solid var(--plate-line);
+  border-radius:10px;
+  overflow:hidden;
+  width:100%;
+  max-width:168px;
+  margin:0 auto;
+}
+.asset-frame img{display:block;width:100%;height:auto}
+.bpe-warn{
+  background:rgba(56,189,248,.08);
+  border:1px solid rgba(56,189,248,.28);
+  border-left:3px solid var(--accent);
+  border-radius:8px;
+  padding:9px 12px;
+  font-size:12.5px;
+  color:var(--ink-2);
+}
+.bpe-warn strong{color:#E0F2FE}
+.target-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.target-chip{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.target-chip strong{display:block;font-size:13px;color:var(--accent)}
+.target-chip span{font-size:12px;color:var(--ink-2)}
+.rad-inset{
+  background:#050911;
+  border:1px solid #263B5E;
+  border-radius:9px;
+  overflow:hidden;
+  width:100%;
+  max-width:255px;
+  margin:0 auto;
+}
+.rad-inset img{display:block;width:100%;height:auto}
+.rad-cap{margin:-2px 0 0;font-size:12px;color:var(--accent);font-weight:600;line-height:1.35;text-align:center}
+.stage-bullets{margin:0;padding-left:17px;font-size:12.5px;color:var(--ink-2);display:grid;gap:4px}
+.stage-caption{margin:0;font-size:12.5px;color:var(--muted)}
+
+.explain-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.explain-2 .card{padding:16px 18px}
+.explain-2 p{margin:8px 0 0;color:var(--ink-2);font-size:14px}
+.checks{margin:10px 0 0;padding-left:18px;color:var(--ink-2);font-size:14px;display:grid;gap:6px}
+
+/* ---------- TAB 3: Interdental Size Guide ---------- */
+.tepe-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.map-card{padding:16px;position:relative}
+.brushbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:12px}
+.bb-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-right:4px}
+.bb{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 10px;border-radius:8px;border:1.5px solid var(--line-2);
+  background:var(--surface-2);font-size:13px;font-weight:600;
+}
+.bb:hover{border-color:var(--accent)}
+.bb[aria-pressed="true"]{border-color:var(--accent);background:var(--sky-soft);color:#E0F2FE}
+.map-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.map-tools .push{margin-left:auto}
+.mode-hint{font-size:13px;color:var(--muted);margin:10px 0 12px}
+.mode-hint.active{color:var(--accent);font-weight:600}
+.map-scroll{
+  overflow-x:auto;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:#070E1B;
+  padding:6px;
+}
+.map-inner{min-width:740px}
+.arch-stage{
+  position:relative;
+  width:100%;
+  aspect-ratio:16/9;
+  border-radius:10px;
+  overflow:hidden;
+  background:#070E1B;
+}
+.arch-img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;
+  user-select:none;-webkit-user-select:none;pointer-events:none;z-index:0;
+}
+.arch-tooth-layer{
+  position:absolute;height:auto;display:block;pointer-events:none;
+  user-select:none;-webkit-user-select:none;-webkit-user-drag:none;transition:opacity .12s ease;
+}
+.arch-tooth-layer.gone{opacity:0;visibility:hidden}
+.arch-svg{
+  position:absolute;inset:0;width:100%;height:100%;display:block;z-index:20;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+.arch-tooth-hit{fill:transparent;stroke:transparent;transition:fill .15s,stroke .15s}
+.map-card.removing .arch-svg{touch-action:none}
+.map-card.removing .arch-tooth-hit{cursor:pointer}
+.map-card.removing .gap{pointer-events:none}
+.map-card.removing .arch-tooth-hit:hover{fill:rgba(239,68,68,.24);stroke:#EF4444;stroke-width:2}
+.map-card.removing .arch-tooth-hit.gone:hover{fill:rgba(56,189,248,.22);stroke:#38BDF8;stroke-width:1.8;stroke-dasharray:4 3}
+.arch-mask-8{fill:#070E1B;opacity:.94;pointer-events:none}
+.gap-pin-layer{position:absolute;inset:0;pointer-events:none;z-index:25}
+.arch-gap-pin{
+  position:absolute;width:2.8%;aspect-ratio:1;transform:translate(-50%,-50%);
+  z-index:25;cursor:pointer;outline:none;touch-action:manipulation;pointer-events:auto;
+  user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;
+}
+.arch-gap-pin svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.gap .dot{fill:rgba(7,14,27,.65);stroke:rgba(56,189,248,.9);stroke-width:1.8;stroke-dasharray:3 2;transition:transform .12s,stroke .12s,fill .12s}
+.gap:hover .dot,.gap.open .dot{stroke:#FFFFFF;stroke-width:2.5;fill:rgba(56,189,248,.35);transform:scale(1.12)}
+.gap.set .dot{stroke:#FFFFFF;stroke-width:2.2;stroke-dasharray:none;filter:drop-shadow(0 0 6px rgba(255,255,255,.55))}
+.gap .ring-shadow{fill:rgba(7,14,27,.72)}
+
+.picker{
+  position:absolute;z-index:20;width:270px;padding:12px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--line-2);box-shadow:0 16px 40px rgba(0,0,0,.6);
+}
+.picker-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.picker-head strong{font-size:14px}
+.icon-btn{border:0;background:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+.icon-btn:hover{background:var(--surface-2);color:var(--ink)}
+.picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.picker-grid button{
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;
+  border-radius:8px;border:1.5px solid var(--line);background:var(--surface-2);
+  font-size:12px;font-weight:600;line-height:1.15;
+}
+.picker-grid button small{font-weight:500;color:var(--muted);font-size:11px}
+.picker-grid button:hover{border-color:var(--accent)}
+.picker-grid button[aria-pressed="true"]{border-color:var(--accent);background:var(--sky-soft)}
+.picker-none{width:100%;margin-top:8px}
+
+.side{display:grid;gap:12px;align-content:start}
+.side .card{padding:14px 16px}
+.sizes,.brush-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.sizes li,.brush-list li{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:3px 0}
+.size-btn{
+  width:100%;display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;
+  border:1px solid transparent;background:transparent;text-align:left;
+}
+.size-btn:hover{background:var(--surface-2)}
+.size-btn[aria-pressed="true"]{background:var(--sky-soft);border-color:var(--sky-line)}
+.sizes small,.brush-list small{color:var(--muted)}
+.sizes .iso{margin-left:auto;font:600 11.5px var(--mono);color:var(--muted)}
+.brush-list b{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent)}
+.brush-list .empty{color:var(--muted);font-size:13px}
+.instr{display:grid;gap:6px;margin-top:8px}
+.instr label{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--ink-2);cursor:pointer;line-height:1.35}
+.instr input{width:15px;height:15px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.note-card{padding:16px;margin-top:14px;display:grid;gap:8px}
+
+/* ---------- TAB 4: Clinical Reference Hub (2x2 wide grid) ---------- */
+.ref-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+  align-items:stretch;
+}
+.ref-card{
+  padding:18px 20px;display:flex;flex-direction:column;gap:12px;
+  background:linear-gradient(180deg,rgba(18,34,63,.45),var(--surface));
+}
+.ref-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ref-card-head h2{font-size:15.5px}
+.ref-tag{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--sky-soft);color:var(--accent);border:1px solid var(--sky-line)}
+.ref-table{width:100%;border-collapse:collapse;font-size:13px}
+.ref-table th,.ref-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ref-table th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:rgba(18,34,63,.65)}
+.ref-table tr.hi{background:rgba(56,189,248,.11)}
+.code-pill{
+  display:inline-grid;place-items:center;min-width:28px;padding:3px 9px;border-radius:7px;
+  font:700 12.5px var(--mono);
+  background:linear-gradient(135deg,rgba(148,163,184,.18),rgba(148,163,184,.06));
+  color:#E2E8F0;border:1px solid rgba(148,163,184,.32);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+}
+.code-pill.bpe-1{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(16,185,129,.08));color:#6EE7B7;border-color:rgba(52,211,153,.38)}
+.code-pill.bpe-2{background:linear-gradient(135deg,rgba(245,158,11,.22),rgba(245,158,11,.08));color:#FCD34D;border-color:rgba(251,191,36,.38)}
+.code-pill.bpe-3{background:linear-gradient(135deg,rgba(249,115,22,.22),rgba(249,115,22,.08));color:#FDBA74;border-color:rgba(251,146,60,.40)}
+.code-pill.bpe-4{background:linear-gradient(135deg,rgba(239,68,68,.22),rgba(239,68,68,.08));color:#FCA5A5;border-color:rgba(248,113,113,.40)}
+.code-pill.bpe-star{background:linear-gradient(135deg,rgba(56,189,248,.20),rgba(56,189,248,.07));color:#7DD3FC;border-color:rgba(56,189,248,.38)}
+
+/* Card 2: Liquid Glass Side-by-Side Stages (left) & Grades (right) */
+.bsp-ref-split{display:grid;grid-template-columns:1.22fr .95fr;gap:12px;align-items:stretch}
+.bsp-col{display:flex;flex-direction:column;gap:8px}
+.bsp-col-title{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);
+  padding:5px 9px;background:rgba(18,34,63,.65);border-radius:7px;border:1px solid var(--line);
+}
+.bsp-item{
+  position:relative;
+  background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 4px 14px rgba(0,0,0,.18);
+  border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.bsp-item[data-st="I"],.bsp-item[data-gr="A"]{
+  background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(16,185,129,.05));
+  border-color:rgba(52,211,153,.28);
+}
+.bsp-item[data-st="II"],.bsp-item[data-gr="B"]{
+  background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(245,158,11,.05));
+  border-color:rgba(251,191,36,.28);
+}
+.bsp-item[data-st="III"]{
+  background:linear-gradient(135deg,rgba(249,115,22,.16),rgba(249,115,22,.05));
+  border-color:rgba(251,146,60,.30);
+}
+.bsp-item[data-st="IV"],.bsp-item[data-gr="C"]{
+  background:linear-gradient(135deg,rgba(239,68,68,.16),rgba(239,68,68,.05));
+  border-color:rgba(248,113,113,.30);
+}
+.bsp-item[data-st="I"] .mono,.bsp-item[data-gr="A"] .mono{color:#6EE7B7}
+.bsp-item[data-st="II"] .mono,.bsp-item[data-gr="B"] .mono{color:#FCD34D}
+.bsp-item[data-st="III"] .mono{color:#FDBA74}
+.bsp-item[data-st="IV"] .mono,.bsp-item[data-gr="C"] .mono{color:#FCA5A5}
+.bsp-item.hi{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24), 0 0 0 1.5px rgba(255,255,255,.65), 0 6px 20px rgba(0,0,0,.32);
+}
+.bsp-item[data-st="I"].hi,.bsp-item[data-gr="A"].hi{background:linear-gradient(135deg,rgba(16,185,129,.27),rgba(16,185,129,.10));border-color:rgba(52,211,153,.78)}
+.bsp-item[data-st="II"].hi,.bsp-item[data-gr="B"].hi{background:linear-gradient(135deg,rgba(245,158,11,.26),rgba(245,158,11,.10));border-color:rgba(251,191,36,.78)}
+.bsp-item[data-st="III"].hi{background:linear-gradient(135deg,rgba(249,115,22,.27),rgba(249,115,22,.10));border-color:rgba(251,146,60,.80)}
+.bsp-item[data-st="IV"].hi,.bsp-item[data-gr="C"].hi{background:linear-gradient(135deg,rgba(239,68,68,.27),rgba(239,68,68,.10));border-color:rgba(248,113,113,.80)}
+.bsp-item-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bsp-item-top strong{font-size:13px;color:var(--ink)}
+.bsp-item-top .mono{font-size:11.5px;font-weight:700}
+.bsp-item p{margin:0;font-size:12px;color:var(--ink-2);line-height:1.4}
+
+/* Multi-select systemic risk dropdown */
+.multi-dd{position:relative}
+.multi-btn{
+  width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:var(--bg);border:1px solid var(--line-2);border-radius:8px;
+  padding:7px 9px;font-size:13.5px;color:var(--ink);text-align:left;cursor:pointer;
+}
+.multi-btn:focus,.multi-btn[aria-expanded="true"]{border-color:var(--accent);outline:none}
+.multi-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.multi-menu{
+  position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;
+  background:var(--surface);border:1px solid var(--line-2);border-radius:10px;
+  padding:6px;box-shadow:0 16px 36px rgba(0,0,0,.6);
+  display:grid;gap:2px;max-height:240px;overflow:auto;
+}
+.multi-menu[hidden]{display:none}
+.multi-opt{
+  display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;
+  font-size:12.5px;color:var(--ink-2);cursor:pointer;user-select:none;
+}
+.multi-opt:hover{background:var(--surface-2);color:var(--ink)}
+.multi-opt input{accent-color:var(--accent);width:15px;height:15px;margin:0;flex:none}
+.sync-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.link-btn{background:none;border:0;padding:0;color:var(--accent);font:600 11.5px var(--font-sans);cursor:pointer;text-decoration:underline}
+
+.calc-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.field-box{display:flex;flex-direction:column;gap:4px}
+.field-box label{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.input-ctl,.select-ctl{
+  width:100%;background:var(--bg);border:1px solid var(--line-2);border-radius:8px;
+  padding:7px 9px;font-size:13.5px;color:var(--ink);
+}
+.input-ctl:focus,.select-ctl:focus{border-color:var(--accent);outline:none}
+.field-box.dimmed{opacity:.45;pointer-events:none}
+.num-range-row{display:flex;align-items:center;gap:10px}
+.num-range-row .input-ctl{width:76px;flex:none;text-align:center}
+.num-range-row input[type="range"]{flex:1;max-width:148px;min-width:85px;height:5px}
+input[type="range"]{width:100%;accent-color:var(--accent)}
+.calc-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.res-box{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.res-val{font:750 20px/1.2 var(--font-display);margin:3px 0}
+.stmt-box{background:rgba(56,189,248,.08);border:1px solid var(--sky-line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.case-chips{display:flex;flex-wrap:wrap;gap:6px}
+
+footer.wrap{border-top:1px solid var(--line);padding-block:16px 26px;color:var(--muted);font-size:12.5px}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  transform:translate(-50%,20px);background:var(--ink);color:var(--bg);
+  padding:10px 18px;border-radius:9px;font-size:14px;font-weight:600;
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:60;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- print preview (isolated light A4 paper) ---------- */
+.print-overlay{position:fixed;inset:0;z-index:50;background:rgba(4,9,18,.8);overflow:auto;padding-bottom:env(safe-area-inset-bottom,0px)}
+.po-bar{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.po-inner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:12px}
+.po-inner h2{margin:0;font-size:16px}
+.po-opts{display:flex;flex-wrap:wrap;gap:8px 16px;border:0;margin:0;padding:0;font-size:13.5px}
+.po-opts label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.po-opts input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.po-actions{display:flex;gap:8px;margin-left:auto}
+.po-note{flex-basis:100%;margin:0;font-size:13px;color:#FCD34D;background:var(--warn-soft);padding:8px 12px;border-radius:8px}
+body.modal-open{overflow:hidden}
+
+.paper{
+  --seg:#edf4fb;--seg-hover:#edf4fb;--seg-line:#98b8d6;--plaque:#c9971a;--plaque-1:#f0d98f;--plaque-line:#a37a0e;--bleed:#c81e3a;--surface:#ffffff;--muted:#5d7490;--ink:#14304d;
+  background:#ffffff;color:#14304d;width:min(210mm,calc(100% - 24px));margin:14px auto 32px;padding:7mm 9mm;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:11px;line-height:1.32;color-scheme:light;
+}
+.ho-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 10px;border-bottom:2px solid #135ca0;padding-bottom:6px}
+.ho-brand{display:flex;align-items:center;gap:8px;color:#135ca0}
+.ho-head h1{margin:0;font:700 17.5px/1.15 var(--font-display);color:#0e2a47}
+.ho-kicker{margin:0;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#2b8fd0;font-weight:700}
+.ho-date{margin:0;color:#5d7490;font-size:10.5px}
+.ho-sec{padding:7px 0;border-bottom:1px solid #dbe4ee}
+.ho-sec h2{font-size:12.5px;margin:0 0 6px;color:#135ca0}
+.ho-sec h3{font-size:11.5px;margin:0 0 3px;color:#0e2a47}
+.ho-sec p{margin:0}
+.ho-scores{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ho-score{border:1px solid #dbe4ee;border-radius:6px;padding:5px 9px}
+.ho-score-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ho-lab{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:#5d7490}
+.ho-big{font:750 21px/1 var(--font-display);margin:0!important;font-variant-numeric:tabular-nums}
+.ho-score[data-band="ok"] .ho-big{color:#1b7d47}
+.ho-score[data-band="warn"] .ho-big{color:#b4630a}
+.ho-score[data-band="bad"] .ho-big{color:#c81e3a}
+.ho-score[data-band="none"] .ho-big{color:#5d7490}
+.ho-goal{color:#5d7490;font-size:10px;margin-top:2px!important}
+.ho-teeth{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:100%;margin:7px auto 3px}
+.ho-teeth figure{margin:0;text-align:center}
+.ho-teeth .ring{max-width:66px;margin:0 auto}
+.ho-teeth .seg path{filter:none}
+.ho-teeth .seg.p1 path{fill:#f0d98f;stroke:#a37a0e}
+.ho-teeth .seg.p2 path{fill:#c9971a;stroke:#a37a0e}
+.ho-teeth .seg.has-b path{stroke:#c81e3a;stroke-width:2.4}
+.ho-teeth .bdot{fill:#c81e3a;stroke:#ffffff}
+.ho-teeth .pcode{fill:#2b1f00}
+.ho-teeth .tnum{fill:#14304d}
+.ho-teeth .hub{fill:#ffffff;stroke:#98b8d6}
+.ho-teeth figcaption{font-size:9.5px;color:#5d7490;line-height:1.2}
+.ho-teeth .gone .ring{opacity:.3}
+.ho-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:10px;color:#5d7490;margin-top:4px!important}
+.ho-legend span{display:inline-flex;align-items:center;gap:4px}
+.k{width:8px;height:8px;border-radius:50%;display:inline-block}
+.ho-note{margin-top:6px;background:#f2f7fc;border-left:3px solid #2b8fd0;padding:5px 9px;border-radius:0 5px 5px 0;font-size:10.5px}
+.ho-intro{margin-top:6px;background:#f4f8fc;border:1px solid #d3dfeb;border-radius:6px;padding:6px 10px;font-size:10.5px;color:#14304d;line-height:1.38}
+.ho-intro strong{color:#0e2a47}
+.ho-two{display:grid;grid-template-columns:.85fr 1.15fr;gap:10px;margin-top:6px}
+.ho-four{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.ho-plate{border:1px solid #d3dfeb;border-radius:5px;overflow:hidden;background:#f6f9fc}
+.ho-plate.ho-plate-white{background:#ffffff;border-color:#dbe4ee}
+.ho-plate.ho-plate-arch{max-width:525px;margin:0 auto}
+.ho-plate svg{display:block;width:100%;height:auto}
+.ho-cap{font-weight:700;font-size:10.5px;margin:3px 0 0!important;text-align:center}
+.po-select{
+  background:var(--bg);color:var(--ink);border:1px solid var(--line-2);border-radius:7px;
+  padding:5px 9px;font-size:12.5px;font-weight:500;max-width:250px;
+}
+.po-select:focus{border-color:var(--accent);outline:none}
+.ho-diag-card{border:1px solid #d3dfeb;border-radius:7px;padding:8px 10px;background:#f8fbff}
+.ho-diag-head{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.ho-diag-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;color:#ffffff}
+.ho-diag-body{display:grid;grid-template-columns:188px 82px 1fr;gap:10px;align-items:center}
+.ho-rad-box figure,.ho-tooth-sm figure{margin:0;text-align:center}
+.ho-rad-box .ho-plate{background:#050911}
+.ho-tooth-sm .ho-plate{background:#091220;max-width:82px;margin:0 auto}
+.ho-figcap{font-size:9px;color:#5d7490;margin-top:2px;font-weight:600;line-height:1.2}
+.ho-diag-explain{font-size:10.3px;color:#14304d;line-height:1.36;margin:0}
+.ho-diag-explain p{margin:0 0 3px}
+.ho-diag-bullets{margin:3px 0 0;padding-left:15px;font-size:9.8px;color:#274463;line-height:1.32}
+.ho-diag-src{margin-top:6px;padding-top:5px;border-top:1px solid #dbe4ee;font-size:9.2px;color:#47627f;line-height:1.3}
+.ho-qr-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px;padding-top:6px;border-top:1px solid #dbe4ee;align-items:center}
+.ho-qr-item{display:flex;align-items:center;gap:8px}
+.ho-qr-box{flex:none;width:44px;height:44px;padding:2px;background:#ffffff;border:1px solid #cbd5e1;border-radius:4px}
+.ho-qr-box svg{display:block;width:100%;height:100%}
+.ho-qr-meta{font-size:9.2px;color:#274463;line-height:1.28}
+.ho-qr-meta strong{display:block;color:#0e2a47;font-size:9.6px}
+.ho-qr-meta span{color:#5d7490;word-break:break-all}
+.ho-list{margin:3px 0 0;padding-left:15px;font-size:10.5px}
+.ho-list li{margin:1px 0}
+.ho-brushes{list-style:none;padding:0;margin:3px 0 0;font-size:10.5px}
+.ho-brushes li{display:flex;align-items:center;gap:6px;margin:2px 0}
+.ho-foot{padding-top:6px;font-size:9.5px;color:#5d7490;text-align:center}
+
+/* Card 5: BSP S3 Stepwise Flowchart + Privacy Modal */
+.ref-wide{grid-column:1/-1}
+.s3-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch}
+.s3-step{
+  position:relative;border-radius:11px;padding:12px 13px;display:flex;flex-direction:column;gap:7px;
+  background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+}
+.s3-step:not(:last-child)::after{
+  content:"→";position:absolute;right:-15px;top:50%;transform:translateY(-50%);
+  color:var(--accent);font:700 16px/1 var(--font-sans);pointer-events:none;
+}
+.s3-step.s3-1{background:linear-gradient(135deg,rgba(56,189,248,.15),rgba(56,189,248,.04));border-color:rgba(56,189,248,.32)}
+.s3-step.s3-2{background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(245,158,11,.04));border-color:rgba(251,191,36,.30)}
+.s3-step.s3-3{background:linear-gradient(135deg,rgba(249,115,22,.16),rgba(249,115,22,.05));border-color:rgba(251,146,60,.32)}
+.s3-step.s3-4{background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(16,185,129,.05));border-color:rgba(52,211,153,.32)}
+.s3-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.s3-pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(7,14,27,.55);border:1px solid rgba(255,255,255,.18);color:var(--ink)}
+.s3-title{margin:0;font-size:13.5px;color:var(--ink)}
+.s3-list{margin:0;padding-left:16px;font-size:12px;color:var(--ink-2);display:grid;gap:4px;line-height:1.38}
+.s3-gate{
+  margin-top:auto;padding:6px 8px;border-radius:7px;background:rgba(7,14,27,.52);
+  border:1px solid var(--line);font-size:11.5px;color:var(--ink);line-height:1.35;
+}
+.priv-overlay{
+  position:fixed;inset:0;z-index:70;background:rgba(4,9,18,.82);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:grid;place-items:center;padding:18px;overflow:auto;
+}
+.priv-overlay[hidden]{display:none}
+.priv-card{
+  width:min(640px,100%);background:var(--surface);border:1px solid var(--line-2);
+  border-radius:14px;padding:20px 22px;box-shadow:0 24px 60px rgba(0,0,0,.65);
+  display:flex;flex-direction:column;gap:12px;
+}
+.priv-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.priv-list{margin:0;padding-left:18px;display:grid;gap:7px;font-size:13.5px;color:var(--ink-2);line-height:1.45}
+.priv-list strong{color:var(--ink)}
+.footer-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+
+/* Responsive Breakpoints */
+@media (max-width:1280px){
+  .prog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1180px){
+  .ref-grid{grid-template-columns:1fr}
+  .tepe-layout{grid-template-columns:1fr}
+  .s3-flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .s3-step::after{display:none!important}
+}
+@media (max-width:900px){
+  .metrics-row{grid-template-columns:1fr}
+  .explain-2{grid-template-columns:1fr}
+}
+@media (max-width:680px){
+  .chart{grid-template-columns:1fr}
+  .prog-grid,.calc-inputs,.calc-out,.bsp-ref-split,.ho-diag-body,.s3-flow,.ho-qr-strip{grid-template-columns:1fr}
+  .ho-teeth{grid-template-columns:repeat(3,1fr)}
+  .brand-sub,.print-label{display:none}
+  .toolbar .push{margin-left:0}
+}
+@media print{
+  @page{size:A4;margin:8mm}
+  html,body{background:#ffffff!important}
+  body::before,.app,.toast{display:none!important}
+  .print-overlay{display:block!important;position:static;background:none;overflow:visible;padding:0}
+  .po-bar{display:none}
+  .paper{width:auto;margin:0;padding:0;box-shadow:none}
+  .ho-sec{break-inside:avoid;page-break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand-row">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3.5c-2.6 0-4 2-4 4.6 0 2.3.9 3.7 1.6 5.6.6 1.7.8 3.4 1.2 5.2.3 1.4.9 2.1 1.7 2.1 1.1 0 1.4-1.3 1.7-2.9.3-1.6.7-3.6 2.3-3.6s2 2 2.3 3.6c.3 1.6.6 2.9 1.7 2.9.8 0 1.4-.7 1.7-2.1.4-1.8.6-3.5 1.2-5.2.7-1.9 1.6-3.3 1.6-5.6 0-2.6-1.4-4.6-4-4.6-1.8 0-2.8 1-4.5 1s-2.7-1-4.5-1z"/></svg>
+        </div>
+        <div class="brand">
+          <p class="brand-name">Perio &amp; Oral Hygiene Assistant</p>
+          <p class="brand-sub">Modified plaque &amp; bleeding scores · patient education</p>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn primary" id="printBtn" type="button" aria-label="Print handout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
+          <span class="print-label">Print Handout</span>
+        </button>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab" role="tab" id="tab-score" data-tab="score" aria-controls="panel-score" aria-selected="true">Modified Plaque &amp; Bleeding</button>
+        <button class="tab" role="tab" id="tab-gums" data-tab="gums" aria-controls="panel-gums" aria-selected="false" tabindex="-1">Patient Education (Gum Disease &amp; Radiographs)</button>
+        <button class="tab" role="tab" id="tab-interdental" data-tab="interdental" aria-controls="panel-interdental" aria-selected="false" tabindex="-1">Interdental Size Guide</button>
+        <button class="tab" role="tab" id="tab-staging" data-tab="staging" aria-controls="panel-staging" aria-selected="false" tabindex="-1">Staging &amp; Grading</button>
+        <button class="tab" role="tab" id="tab-reference" data-tab="reference" aria-controls="panel-reference" aria-selected="false" tabindex="-1">Clinical Reference Hub</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="gdpr" role="note">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      <p><strong>GDPR Compliant: No patient data is saved. Refreshing the page wipes all data instantly.</strong> No names, dates of birth or identifiers are asked for, and nothing is sent anywhere. <button class="link-btn" type="button" id="openPrivacyTop">GDPR Privacy Notice</button></p>
+    </div>
+
+    <!-- ================= TAB 1: Modified Plaque & Bleeding ================= -->
+    <section class="panel" id="panel-score" role="tabpanel" aria-labelledby="tab-score">
+      <div class="score-stack">
+        <!-- Top Metrics Row -->
+        <div class="metrics-row" aria-label="Scores">
+          <section class="card tile" id="tile-mps" data-band="ok">
+            <div class="tile-head">
+              <h2><span class="sw sw-p"></span>Modified Plaque Score (MPS)</h2>
+              <span class="pill">On target &lt;20%</span>
+            </div>
+            <div class="tile-val">
+              <span class="big tabular">0%</span>
+              <span class="frac tabular">0 / 36 sites</span>
+            </div>
+            <div class="meter" aria-hidden="true"><span class="fill"></span><i style="left:20%"></i><i style="left:30%"></i></div>
+            <p class="target">Target &lt;20% (Green) · 20–30% (Amber) · &gt;30% (Red)</p>
+          </section>
+
+          <section class="card tile" id="tile-mbs" data-band="ok">
+            <div class="tile-head">
+              <h2><span class="sw sw-b"></span>Modified Bleeding Score (MBS)</h2>
+              <span class="pill">On target &lt;20%</span>
+            </div>
+            <div class="tile-val">
+              <span class="big tabular">0%</span>
+              <span class="frac tabular">0 / 24 sites</span>
+            </div>
+            <div class="meter" aria-hidden="true"><span class="fill"></span><i style="left:20%"></i><i style="left:30%"></i></div>
+            <p class="target">Target &lt;20% (Green) · 20–30% (Amber) · &gt;30% (Red)</p>
+          </section>
+
+          <section class="card tile" id="tile-assessed" data-band="none">
+            <div class="tile-head">
+              <h2>Teeth Assessed</h2>
+              <span class="pill" style="background:var(--sky-soft);color:var(--accent);border-color:var(--sky-line)">6 Index Teeth</span>
+            </div>
+            <div class="tile-val">
+              <span class="big tabular" id="assessedCount" style="color:var(--ink)">6 of 6</span>
+              <span class="frac">index teeth</span>
+            </div>
+            <p class="assessed-meta" id="sitesInfo">Plaque max: <b>36</b> · Bleeding sites: <b>24</b></p>
+          </section>
+        </div>
+
+        <!-- Center Scoring Area -->
+        <div class="work card">
+          <div class="chart" id="chart"></div>
+        </div>
+
+        <!-- Repositioned Tool Bar & Surface Key directly below tooth charts -->
+        <div class="card control-bar">
+          <div class="toolbar" role="group" aria-label="Recording tool">
+            <button class="tool tool-p" type="button" data-tool="P" aria-pressed="true">
+              <span class="sw sw-p"></span>Plaque · tap 1 → 2 → 0 <kbd>P</kbd>
+            </button>
+            <button class="tool tool-b" type="button" data-tool="B" aria-pressed="false">
+              <span class="sw sw-b"></span>Bleeding <kbd>B</kbd>
+            </button>
+            <button class="tool tool-e" type="button" data-tool="E" aria-pressed="false">
+              <span class="sw sw-e"></span>Clear <kbd>E</kbd>
+            </button>
+            <button class="btn ghost push" type="button" id="resetChart">Reset chart</button>
+          </div>
+          <div class="key-row" aria-hidden="true">
+            <span><span class="sw sw-p"></span>Plaque 2 (visible)</span>
+            <span><span class="sw sw-p1"></span>Plaque 1 (probe)</span>
+            <span><span class="sw sw-b"></span>Bleeding</span>
+            <span><b>B</b> buccal · <b>P</b> palatal · <b>L</b> lingual · <b>M</b> mesial · <b>D</b> distal · Drag or right-click to wipe</span>
+          </div>
+        </div>
+
+        <!-- Bottom Clinical Notes Summary -->
+        <div class="card notes">
+          <div class="notes-head">
+            <h2>Clinical Notes Summary</h2>
+            <button class="btn primary" type="button" id="copyNote">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              Copy to Clipboard
+            </button>
+          </div>
+          <label class="field-label" style="font-size:12px;color:var(--muted)">Click quick clinical additions to include in the copied Dentally note (no typing needed):</label>
+          <div class="clin-addons" id="clinAddons" role="group" aria-label="Quick clinical note additions">
+            <label class="addon-chip"><input type="checkbox" id="includeBrushesInNote" checked>Include mapped interdental brushes</label>
+            <label class="addon-chip"><input type="checkbox" value="Generalised gingivitis">Generalised gingivitis</label>
+            <label class="addon-chip"><input type="checkbox" value="Localised gingivitis">Localised gingivitis</label>
+            <label class="addon-chip"><input type="checkbox" value="Plaque-induced gingivitis">Plaque-induced gingivitis</label>
+            <label class="addon-chip"><input type="checkbox" value="Periodontitis in maintenance (SPC)">Periodontitis maintenance (SPC)</label>
+            <label class="addon-chip"><input type="checkbox" value="OHI given & demonstrated">OHI given &amp; demonstrated</label>
+            <label class="addon-chip"><input type="checkbox" value="Interdental brushes sized & advised">Interdental brushes advised</label>
+            <label class="addon-chip"><input type="checkbox" value="Supra/subgingival instrumentation carried out">Instrumentation carried out</label>
+            <label class="addon-chip"><input type="checkbox" value="Risk factor advice given">Risk factor advice given</label>
+            <label class="addon-chip"><input type="checkbox" value="Smoking cessation advice given">Smoking advice given</label>
+            <label class="addon-chip"><input type="checkbox" value="Review in 3 months">Review in 3 months</label>
+            <label class="addon-chip"><input type="checkbox" value="Review in 6 months">Review in 6 months</label>
+            <label class="addon-chip"><input type="checkbox" value="Review in 9 months">Review in 9 months</label>
+            <label class="addon-chip"><input type="checkbox" value="Review in 12 months">Review in 12 months</label>
+          </div>
+          <label class="sr-only" for="summary">Generated clinical summary</label>
+          <textarea id="summary" rows="3" readonly aria-label="Read-only Dentally clinical summary"></textarea>
+          <p class="hint" style="margin:0">Read-only GDPR-safe note — click Copy to Clipboard to paste and customise in Dentally.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: Patient Education (Gum Disease & Radiographs) ================= -->
+    <section class="panel" id="panel-gums" role="tabpanel" aria-labelledby="tab-gums" hidden>
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Patient education &amp; radiographic correlation</p>
+          <h1 class="title">Understanding Gum Disease &amp; Alveolar Bone Levels</h1>
+          <p class="lede">Smooth, intact tooth anatomy across all stages — showing how gingiva, plaque/calculus, PDL, and alveolar bone change alongside bitewing radiographs.</p>
+        </div>
+      </div>
+
+      <!-- 4 Stages Grid -->
+      <div class="prog-grid">
+        <!-- Stage 1: Clinical Gingival Health (Green) -->
+        <article class="card stage-card stage-ok">
+          <div class="stage-top"><h2>1. Clinical Gingival Health</h2><span class="stage-pill">Healthy</span></div>
+          <div class="rad-inset">
+            <img src="assets/rad-healthy.jpg" alt="Clinical Gingival Health bitewing radiograph showing normal bone height and no bone loss" loading="lazy">
+          </div>
+          <p class="rad-cap">Bitewing: Normal bone height (no bone loss)</p>
+          <div class="asset-frame">
+            <img src="assets/stage1-anat.jpg" alt="Clinical Gingival Health cross-section showing healthy pink gums, intact PDL, and normal bone level" loading="lazy">
+          </div>
+          <ul class="stage-bullets">
+            <li>Pink, firm gums fitting snugly</li>
+            <li>No bleeding on brushing/probing (BoP &lt;10%)</li>
+            <li>Normal alveolar bone level (100% intact) &amp; intact PDL</li>
+          </ul>
+        </article>
+
+        <!-- Stage 2: Gingivitis (Amber) -->
+        <article class="card stage-card stage-warn">
+          <div class="stage-top"><h2>2. Gingivitis</h2><span class="stage-pill">Reversible</span></div>
+          <div class="rad-inset">
+            <img src="assets/rad-healthy.jpg" alt="Gingivitis bitewing radiograph showing normal bone height and no bone loss" loading="lazy">
+          </div>
+          <p class="rad-cap">Bitewing: Normal bone height (no bone loss)</p>
+          <div class="asset-frame">
+            <img src="assets/stage2-anat.jpg" alt="Gingivitis cross-section showing inflamed red swollen margins, cervical plaque, and 100% intact bone" loading="lazy">
+          </div>
+          <ul class="stage-bullets">
+            <li>Inflamed, red, swollen gingival margins</li>
+            <li>Plaque at cervical margin; bleeds on brushing/probing</li>
+            <li>Bone levels remain 100% normal (reversible)</li>
+          </ul>
+        </article>
+
+        <!-- Stage 3: Periodontitis (Mild to Moderate) (Orange) -->
+        <article class="card stage-card stage-orange">
+          <div class="stage-top"><h2>3. Periodontitis (Mild to Moderate)</h2><span class="stage-pill">Mild–Mod Loss</span></div>
+          <div class="rad-inset">
+            <img src="assets/rad-mild-mod.jpg" alt="Mild to moderate periodontitis bitewing radiograph showing mild horizontal alveolar bone loss" loading="lazy">
+          </div>
+          <p class="rad-cap">Bitewing: Mild to moderate horizontal bone loss</p>
+          <div class="asset-frame">
+            <img src="assets/stage3-anat.jpg" alt="Periodontitis Mild to Moderate cross-section showing attachment loss, subgingival calculus, and mild to moderate horizontal bone loss" loading="lazy">
+          </div>
+          <ul class="stage-bullets">
+            <li>Attachment loss &amp; periodontal pocket formation</li>
+            <li>Subgingival calculus on intact root surface</li>
+            <li>Mild to moderate horizontal bone loss</li>
+          </ul>
+        </article>
+
+        <!-- Stage 4: Severe Periodontitis (Crimson) -->
+        <article class="card stage-card stage-bad">
+          <div class="stage-top"><h2>4. Severe Periodontitis</h2><span class="stage-pill">Severe Loss</span></div>
+          <div class="rad-inset">
+            <img src="assets/rad-severe.jpg" alt="Severe periodontitis bitewing radiograph showing severe alveolar bone loss" loading="lazy">
+          </div>
+          <p class="rad-cap">Bitewing: Severe alveolar bone loss</p>
+          <div class="asset-frame">
+            <img src="assets/stage4-anat.jpg" alt="Severe Periodontitis cross-section showing attachment loss, recession, calculus, and severe bone loss" loading="lazy">
+          </div>
+          <ul class="stage-bullets">
+            <li>Attachment loss, pocketing &amp; gingival recession</li>
+            <li>Severe horizontal bone loss past mid-root</li>
+            <li>Increased tooth mobility due to lost support</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- Bottom Education Panels -->
+      <div class="explain-2">
+        <div class="card">
+          <h2>What this means for the patient</h2>
+          <p>Gingivitis is reversible inflammation of the gums — daily plaque removal restores healthy, non-bleeding tissue because the supporting bone is still 100% intact.</p>
+          <p>Once periodontitis develops, supporting bone is lost permanently. Professional root surface debridement and consistent daily interdental cleaning aim to stabilise the disease and prevent further bone loss.</p>
+        </div>
+        <div class="card">
+          <h2>What you can do</h2>
+          <ul class="checks">
+            <li>Brush twice daily for two minutes with fluoride toothpaste, angling bristles gently into the gumline.</li>
+            <li>Clean every interdental space daily with the correct interdental brush size (never force a brush).</li>
+            <li>Attend scheduled hygiene and periodontal maintenance visits to remove subgingival calculus.</li>
+            <li>If you smoke or manage diabetes, reducing smoking and keeping blood sugar stable significantly helps gum healing.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: Interdental Size Guide ================= -->
+    <section class="panel" id="panel-interdental" role="tabpanel" aria-labelledby="tab-interdental" hidden>
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Interdental care prescription</p>
+          <h1 class="title">Interdental Space &amp; Brush Size Guide</h1>
+          <p class="lede">Tap any interdental gap between teeth to assign an interdental brush size, or pick a colour below to paint across multiple gaps.</p>
+        </div>
+      </div>
+
+      <div class="tepe-layout">
+        <div class="card map-card" id="mapCard">
+          <div class="brushbar" id="brushBar" role="group" aria-label="Paint gaps with a brush size"></div>
+          <div class="map-tools">
+            <label class="switch-row"><input type="checkbox" id="hide8"><span class="switch" aria-hidden="true"></span>Hide wisdom teeth (8s)</label>
+            <button class="btn ghost push" type="button" id="removeTeeth" aria-pressed="false">Remove/add teeth</button>
+            <button class="btn ghost" type="button" id="resetMap">Reset map</button>
+          </div>
+          <p class="mode-hint" id="modeHint" aria-live="polite"></p>
+          <div class="map-scroll" id="mapScroll"><div class="map-inner" id="mapHolder"></div></div>
+          <p class="hint">Numbers run 8 to 1 on the patient&apos;s right, and 1 to 8 on the patient&apos;s left.</p>
+
+          <div class="picker" id="picker" role="dialog" aria-labelledby="pickerTitle" hidden>
+            <div class="picker-head">
+              <strong id="pickerTitle">Gap</strong>
+              <button class="icon-btn" type="button" id="pickerClose" aria-label="Close size picker">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+            <div class="picker-grid" id="pickerGrid"></div>
+            <button class="btn picker-none" type="button" data-size="">No brush</button>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="card">
+            <h2>Interdental Brush Sizes &amp; Measurements</h2>
+            <p class="hint" style="margin-top:4px">Click a size below to paint across gaps.</p>
+            <ul class="sizes" id="sizeList"></ul>
+          </div>
+          <div class="card">
+            <h2>Brushes for this patient</h2>
+            <ul class="brush-list" id="brushList"></ul>
+          </div>
+          <div class="card">
+            <h2>Instructions to print</h2>
+            <p class="hint" style="margin-top:4px">First 3 universal · tick extra tools or online info below.</p>
+            <div class="instr" id="instrList"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: Staging & Grading ================= -->
+    <section class="panel" id="panel-staging" role="tabpanel" aria-labelledby="tab-staging" hidden>
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Automatic BSP Diagnosis Tool</p>
+          <h1 class="title">Staging &amp; Grading</h1>
+          <p class="lede">Automatic BSP Periodontitis Staging &amp; Grading calculator paired with official Stage I–IV and Grade A–C descriptions.</p>
+        </div>
+      </div>
+
+      <div class="ref-grid">
+        <!-- Card 1: BSP Staging & Grading Interactive Calculator -->
+        <section class="card ref-card">
+          <div class="ref-card-head">
+            <h2>1. BSP Staging &amp; Grading Calculator</h2>
+            <span class="ref-tag">Interactive Diagnosis</span>
+          </div>
+          <div class="calc-inputs">
+            <div class="field-box">
+              <label for="bspCond">Clinical Diagnosis Type</label>
+              <select class="select-ctl" id="bspCond">
+                <option value="periodontitis">Periodontitis (Stage &amp; Grade)</option>
+                <option value="gingivitis">Gingivitis (No bone loss)</option>
+                <option value="healthy">Clinical Gingival Health (No bone loss)</option>
+              </select>
+            </div>
+            <div class="field-box" id="bspComplexityBox">
+              <label for="bspComplexity">Complexity / Tooth Loss</label>
+              <select class="select-ctl" id="bspComplexity">
+                <option value="none">None / Horizontal loss only</option>
+                <option value="furcation">Furcation II/III or vertical ≥3 mm (≥Stage III)</option>
+                <option value="lost_few">1–4 teeth lost to perio (Stage III)</option>
+                <option value="lost_many">≥5 teeth lost / flaring (Stage IV)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="calc-inputs">
+            <div class="field-box" id="bspLossBox">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <label for="bspLoss">Max Bone Loss</label>
+                <select class="select-ctl" id="bspUnit" aria-label="Bone loss unit" style="width:auto;padding:2px 7px;font-size:11.5px">
+                  <option value="pct">% of root</option>
+                  <option value="mm">mm from CEJ</option>
+                </select>
+              </div>
+              <div class="num-range-row">
+                <input class="input-ctl mono tabular" id="bspLoss" type="number" min="0" max="100" step="1" value="25">
+                <input id="bspLossRange" type="range" min="0" max="100" step="1" value="25" aria-label="Bone loss slider">
+              </div>
+            </div>
+            <div class="field-box" id="bspAgeBox">
+              <label for="bspAge">Patient Age (years)</label>
+              <div class="num-range-row">
+                <input class="input-ctl mono tabular" id="bspAge" type="number" min="1" max="120" step="1" value="50">
+                <input id="bspAgeRange" type="range" min="1" max="100" step="1" value="50" aria-label="Patient age slider">
+              </div>
+              <span style="font-size:11.5px;color:var(--muted)" id="bspRatioHint">% bone loss ÷ age ratio</span>
+            </div>
+          </div>
+
+          <div class="calc-inputs">
+            <div class="field-box" id="bspExtentBox">
+              <label for="bspExtent">Extent</label>
+              <select class="select-ctl" id="bspExtent">
+                <option value="Localised">Localised (&lt;30% teeth)</option>
+                <option value="Generalised">Generalised (≥30% teeth)</option>
+                <option value="Molar/Incisor pattern">Molar/Incisor pattern</option>
+              </select>
+            </div>
+            <div class="field-box" id="bspStatusBox">
+              <label for="bspStatus">Stability (BoP / PPD)</label>
+              <select class="select-ctl" id="bspStatus">
+                <option value="Currently Unstable">Unstable (PPD ≥5 mm or 4 mm + BoP)</option>
+                <option value="Currently in Remission">Remission (PPD ≤4 mm, BoP ≥10%)</option>
+                <option value="Currently Stable">Stable (PPD ≤4 mm, BoP &lt;10%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="calc-inputs">
+            <div class="field-box">
+              <label for="bspSmoking">Smoking Status</label>
+              <select class="select-ctl" id="bspSmoking">
+                <option value="Non-smoker">Non-smoker</option>
+                <option value="Former smoker">Former smoker</option>
+                <option value="Smoker">Smoker</option>
+              </select>
+            </div>
+            <div class="field-box">
+              <label for="bspDiabetes">Diabetes</label>
+              <select class="select-ctl" id="bspDiabetes">
+                <option value="Normoglycaemic">Normoglycaemic</option>
+                <option value="Pre-diabetic">Pre-diabetic</option>
+                <option value="Diet-controlled">Diet-controlled</option>
+                <option value="Diabetes Type 1">Diabetes Type 1</option>
+                <option value="Diabetes Type 2">Diabetes Type 2</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="calc-inputs">
+            <div class="field-box">
+              <label for="bspAlcohol">Alcohol Intake</label>
+              <select class="select-ctl" id="bspAlcohol">
+                <option value="Low / None">None or Low (&lt;7 units/wk)</option>
+                <option value="Moderate alcohol (7–14 units/wk)">Moderate (7–14 units/wk)</option>
+                <option value="Heavy alcohol (>14 units/wk)">Heavy (&gt;14 units/wk)</option>
+              </select>
+            </div>
+            <div class="field-box">
+              <label for="bspPlaque">Plaque Control (Auto MPS)</label>
+              <select class="select-ctl" id="bspPlaque">
+                <option value="Good plaque control (≤30%)">Good (≤30%)</option>
+                <option value="Moderate plaque (31–60%)">Moderate (31–60%)</option>
+                <option value="High plaque (>60%)">High (&gt;60%)</option>
+              </select>
+              <div class="sync-row">
+                <span id="bspPlaqueHint">Auto-linked to Modified Plaque Score (0%)</span>
+                <button class="link-btn" type="button" id="bspPlaqueSyncBtn" hidden>Sync MPS</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-box">
+            <label for="bspSysBtn">Systemic &amp; Patient Risk Factors (Multi-select)</label>
+            <div class="multi-dd" id="bspSysDd">
+              <button class="multi-btn" type="button" id="bspSysBtn" aria-expanded="false" aria-controls="bspSysMenu">
+                <span id="bspSysSummary">None selected (click to select multiple)</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="multi-menu" id="bspSysMenu" role="group" aria-label="Systemic and patient risk factors" hidden>
+                <label class="multi-opt"><input type="checkbox" value="Psychological stress">Psychological stress</label>
+                <label class="multi-opt"><input type="checkbox" value="Genetics / Family history">Genetics / Family history of periodontitis</label>
+                <label class="multi-opt"><input type="checkbox" value="Immunosuppression">Immunosuppression</label>
+                <label class="multi-opt"><input type="checkbox" value="Gingival-overgrowth meds (e.g. CCBs)">Medications (e.g. calcium channel blockers, steroids)</label>
+                <label class="multi-opt"><input type="checkbox" value="Obesity / Metabolic syndrome">Obesity / Metabolic syndrome</label>
+                <label class="multi-opt"><input type="checkbox" value="Osteoporosis / Low bone density">Osteoporosis / Low bone mineral density</label>
+                <label class="multi-opt"><input type="checkbox" value="Xerostomia (Dry mouth)">Xerostomia (Dry mouth)</label>
+                <label class="multi-opt"><input type="checkbox" value="Nutritional deficiency (Vit C / D)">Nutritional deficiency (Vitamin C / D)</label>
+                <label class="multi-opt"><input type="checkbox" value="Rheumatoid arthritis / Systemic inflammation">Rheumatoid arthritis / Chronic inflammation</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-out" id="bspOut">
+            <div class="res-box">
+              <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700">Diagnosis / Stage</div>
+              <div class="res-val" id="bspStageVal">Stage II</div>
+              <div style="font-size:12px;color:var(--ink-2)" id="bspStageDesc">15%–33% (Coronal third)</div>
+            </div>
+            <div class="res-box">
+              <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700">Progression / Grade</div>
+              <div class="res-val" id="bspGradeVal">Grade B</div>
+              <div style="font-size:12px;color:var(--ink-2)" id="bspGradeDesc">Ratio 0.50 (0.5–1.0 Moderate)</div>
+            </div>
+          </div>
+
+          <div class="stmt-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong style="font-size:12.5px">BSP Periodontal Diagnosis Statement</strong>
+              <button class="btn ghost" type="button" id="copyBspBtn" style="padding:4px 10px;font-size:12px">Copy</button>
+            </div>
+            <div class="mono" id="bspStmt" style="font-size:12.5px;color:var(--ink)"></div>
+          </div>
+
+          <div class="case-chips">
+            <button class="btn ghost bsp-case" type="button" data-cond="periodontitis" data-loss="70" data-age="50" data-extent="Generalised" style="font-size:12px;padding:5px 10px">Ex: 4C (70% / 50y)</button>
+            <button class="btn ghost bsp-case" type="button" data-cond="periodontitis" data-loss="40" data-age="28" data-extent="Localised" style="font-size:12px;padding:5px 10px">Ex: 3C (40% / 28y)</button>
+            <button class="btn ghost bsp-case" type="button" data-cond="periodontitis" data-loss="28" data-age="64" data-extent="Generalised" style="font-size:12px;padding:5px 10px">Ex: 2A (28% / 64y)</button>
+            <button class="btn ghost bsp-case" type="button" data-cond="gingivitis" style="font-size:12px;padding:5px 10px">Ex: Gingivitis</button>
+          </div>
+        </section>
+
+        <!-- Card 2: BSP Staging & Grading Guide (Stages on left, Grades A/B/C in right column) -->
+        <section class="card ref-card">
+          <div class="ref-card-head">
+            <h2>2. BSP Stages I–IV &amp; Grades A–C</h2>
+            <span class="ref-tag">Quick Reference</span>
+          </div>
+          <div class="bsp-ref-split">
+            <div class="bsp-col" id="bspStageTable">
+              <div class="bsp-col-title">Stages · Interdental Bone Loss</div>
+              <div class="bsp-item" data-st="I">
+                <div class="bsp-item-top"><strong>Stage I · Initial</strong><span class="mono">&lt;15% / &lt;2 mm</span></div>
+                <p>Early radiographic bone loss limited to the coronal third of the root (&lt;15%); horizontal bone pattern.</p>
+              </div>
+              <div class="bsp-item" data-st="II">
+                <div class="bsp-item-top"><strong>Stage II · Moderate</strong><span class="mono">15–33%</span></div>
+                <p>Established coronal-third bone loss on radiographs (15–33%); horizontal crestal reduction.</p>
+              </div>
+              <div class="bsp-item" data-st="III">
+                <div class="bsp-item-top"><strong>Stage III · Severe</strong><span class="mono">33–66% (Mid-third)</span></div>
+                <p>Bone loss extending to the middle third of the root (33–66%); possible furcations or ≤4 teeth lost.</p>
+              </div>
+              <div class="bsp-item" data-st="IV">
+                <div class="bsp-item-top"><strong>Stage IV · Very Severe</strong><span class="mono">&gt;66% (Beyond mid-third)</span></div>
+                <p>Advanced apical bone loss risking tooth mobility, drifting, or ≥5 teeth lost requiring complex rehabilitation.</p>
+              </div>
+            </div>
+
+            <div class="bsp-col" id="bspGradeTable">
+              <div class="bsp-col-title">Grades · % Loss ÷ Age</div>
+              <div class="bsp-item" data-gr="A">
+                <div class="bsp-item-top"><strong>Grade A · Slow</strong><span class="mono">&lt; 0.5</span></div>
+                <p>Slow rate of progression relative to age. Typically non-smoker with normoglycaemic status and minimal risk modifiers.</p>
+              </div>
+              <div class="bsp-item" data-gr="B">
+                <div class="bsp-item-top"><strong>Grade B · Moderate</strong><span class="mono">0.5 – 1.0</span></div>
+                <p>Expected moderate progression rate. Monitor risk factors such as smoking, pre-diabetes/diabetes, or alcohol.</p>
+              </div>
+              <div class="bsp-item" data-gr="C">
+                <div class="bsp-item-top"><strong>Grade C · Rapid</strong><span class="mono">&gt; 1.0</span></div>
+                <p>Rapid destruction exceeding expectations for age. Strongly associated with smoking or poorly controlled Type 1/Type 2 diabetes.</p>
+              </div>
+            </div>
+          </div>
+          <div class="bpe-warn">
+            <strong>Staging &amp; Grading:</strong> Stage is set by <strong>cumulative radiographic bone loss</strong> — probing pocket depths do not determine or change a patient&apos;s Stage (even once treated into stability or remission); PPD &amp; BoP measure <strong>current disease status</strong> instead.
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: Clinical Reference Hub ================= -->
+    <section class="panel" id="panel-reference" role="tabpanel" aria-labelledby="tab-reference" hidden>
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">First-year clinical companion</p>
+          <h1 class="title">Clinical Reference Hub</h1>
+          <p class="lede">Stepwise BSP S3 periodontal treatment pathway, BPE screening codes, probe markings, Gracey curettes, and clinical stability targets.</p>
+        </div>
+      </div>
+
+      <div class="ref-grid">
+        <!-- Card 1 (TOP): BSP S3 Stepwise Periodontal Treatment Flowchart (Steps 1-4) -->
+        <section class="card ref-card ref-wide">
+          <div class="ref-card-head">
+            <h2>1. BSP S3 Stepwise Treatment Flowchart (Steps 1–4)</h2>
+            <span class="ref-tag">BSP / EFP S3 Guideline</span>
+          </div>
+          <div class="s3-flow" role="list" aria-label="BSP S3 4-step treatment pathway">
+            <article class="s3-step s3-1" role="listitem">
+              <div class="s3-head"><span class="s3-pill">Step 1</span><span style="font-size:11px;color:#7DD3FC;font-weight:700">Foundations</span></div>
+              <h3 class="s3-title">Behaviour &amp; Supragingival Control</h3>
+              <ul class="s3-list">
+                <li>Explain disease, risk factors &amp; treatment options</li>
+                <li>Tailored OHI (brushing + interdental brush sizing)</li>
+                <li>Risk control (smoking cessation, HbA1c, alcohol)</li>
+                <li>Remove plaque-retentive overhangs &amp; clinical crown PMPR</li>
+              </ul>
+              <div class="s3-gate"><strong>Engagement check:</strong> Review plaque &amp; BoP before subgingival work; reinforce Step 1 if non-engaging.</div>
+            </article>
+
+            <article class="s3-step s3-2" role="listitem">
+              <div class="s3-head"><span class="s3-pill">Step 2</span><span style="font-size:11px;color:#FCD34D;font-weight:700">Non-Surgical</span></div>
+              <h3 class="s3-title">Subgingival Instrumentation</h3>
+              <ul class="s3-list">
+                <li>Subgingival PMPR on root surfaces (hand Gracey curettes &amp;/or ultrasonic)</li>
+                <li>Ongoing OHI &amp; risk factor reinforcement</li>
+                <li>Avoid routine systemic antibiotics (specialist exceptions only)</li>
+              </ul>
+              <div class="s3-gate"><strong>Re-evaluate (~3 months):</strong> Full 6PPC &amp; BoP to assess pocket closure (≤4 mm, no BoP).</div>
+            </article>
+
+            <article class="s3-step s3-3" role="listitem">
+              <div class="s3-head"><span class="s3-pill">Step 3</span><span style="font-size:11px;color:#FDBA74;font-weight:700">Residual Pockets</span></div>
+              <h3 class="s3-title">Advanced / Specialist Therapy</h3>
+              <ul class="s3-list">
+                <li>Targets persistent sites (≥6 mm or bleeding ≥4 mm)</li>
+                <li>Repeated subgingival instrumentation where indicated</li>
+                <li>Periodontal surgery (access flap, resective, or regenerative defects)</li>
+              </ul>
+              <div class="s3-gate"><strong>Criteria:</strong> Proceed only with good plaque control; refer to specialist if surgery needed.</div>
+            </article>
+
+            <article class="s3-step s3-4" role="listitem">
+              <div class="s3-head"><span class="s3-pill">Step 4</span><span style="font-size:11px;color:#6EE7B7;font-weight:700">Maintenance</span></div>
+              <h3 class="s3-title">Supportive Periodontal Care (SPC)</h3>
+              <ul class="s3-list">
+                <li>Maintain stability &amp; prevent disease recurrence</li>
+                <li>Ongoing 6PPC, BoP &amp; risk-factor monitoring</li>
+                <li>Reinforce OHI + localised maintenance PMPR</li>
+              </ul>
+              <div class="s3-gate"><strong>Recall interval:</strong> Tailored <strong>3–12 months</strong> based on individual Grade/risk profile.</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Card 2: Basic Periodontal Examination (BPE) Codes -->
+        <section class="card ref-card">
+          <div class="ref-card-head">
+            <h2>2. Basic Periodontal Examination (BPE) Codes</h2>
+            <span class="ref-tag">WHO BPE Probe</span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="ref-table">
+              <thead>
+                <tr><th>Code</th><th>Band Visibility &amp; Criteria</th><th>BSP Management Pathway</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="code-pill">0</span></td>
+                  <td>Black band completely visible; no pockets &gt;3.5 mm, no calculus, no BoP.</td>
+                  <td>No periodontal treatment needed; routine preventive care.</td>
+                </tr>
+                <tr>
+                  <td><span class="code-pill bpe-1">1</span></td>
+                  <td>Black band completely visible; no pockets &gt;3.5 mm, BoP present.</td>
+                  <td>Oral hygiene instruction (OHI) &amp; plaque control.</td>
+                </tr>
+                <tr>
+                  <td><span class="code-pill bpe-2">2</span></td>
+                  <td>Black band completely visible; calculus or plaque-retentive overhangs.</td>
+                  <td>OHI + removal of calculus &amp; plaque-retentive factors.</td>
+                </tr>
+                <tr>
+                  <td><span class="code-pill bpe-3">3</span></td>
+                  <td>Black band partially visible (pockets 3.5–5.5 mm).</td>
+                  <td>Step 1 OHI + Step 2 RSI; 6-point pocket chart in Code 3 sextant(s).</td>
+                </tr>
+                <tr>
+                  <td><span class="code-pill bpe-4">4</span></td>
+                  <td>Black band disappears completely (pockets &gt;5.5 mm).</td>
+                  <td>Full-mouth 6PPC, radiographs, BSP Stage &amp; Grade, Step 1–3 therapy.</td>
+                </tr>
+                <tr>
+                  <td><span class="code-pill bpe-star">*</span></td>
+                  <td>Furcation involvement detected in sextant (recorded alongside score).</td>
+                  <td>Treat per numeric code + full periodontal charting &amp; radiographs.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bpe-warn">
+            <strong>BSP Rule:</strong> Do <strong>not</strong> re-record BPE in diagnosed periodontitis patients — monitor with 6-point pocket charts (6PPC) and BoP% instead.
+          </div>
+        </section>
+
+        <!-- Card 3: Probes, Hand Instruments & Clinical Targets -->
+        <section class="card ref-card">
+          <div class="ref-card-head">
+            <h2>3. Probes, Hand Instruments &amp; Clinical Targets</h2>
+            <span class="ref-tag">Chairside Guide</span>
+          </div>
+          <table class="ref-table">
+            <thead><tr><th>Probe / Instrument</th><th>Markings &amp; Design</th><th>Clinical Use</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>WHO BPE Probe</strong></td>
+                <td>0.5 mm ball tip; 3.5–5.5 mm black band; 8.5 mm &amp; 11.5 mm marks.</td>
+                <td>BPE screening across 6 sextants.</td>
+              </tr>
+              <tr>
+                <td><strong>UNC-15 Probe</strong></td>
+                <td>1 mm increments; black bands at 4–5 mm, 9–10 mm, 14–15 mm.</td>
+                <td>Full 6-point pocket charting &amp; CAL.</td>
+              </tr>
+              <tr>
+                <td><strong>Sickle Scalers</strong></td>
+                <td>Triangular cross-section, pointed back &amp; tip.</td>
+                <td>Supragingival calculus removal only.</td>
+              </tr>
+              <tr>
+                <td><strong>Gracey Curettes</strong></td>
+                <td>Area-specific offset 70° blade (1 cutting edge).</td>
+                <td><strong>1/2, 3/4</strong> ant · <strong>5/6</strong> ant/premolar · <strong>7/8, 9/10</strong> post B/L · <strong>11/12</strong> mesial · <strong>13/14</strong> distal.</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="target-chips">
+            <div class="target-chip">
+              <strong>Plaque &lt;20%</strong>
+              <span>Clinical target (&lt;15% BSP stability)</span>
+            </div>
+            <div class="target-chip">
+              <strong>BoP &lt;10%</strong>
+              <span>Clinical health &amp; stability target</span>
+            </div>
+            <div class="target-chip">
+              <strong>PPD ≤4 mm</strong>
+              <span>Pocket closure with no BoP at 4 mm</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer-row">
+    <span>Perio &amp; Oral Hygiene Assistant runs entirely in your browser. No cookies, no storage, no network requests. Refreshing the page wipes everything.</span>
+    <button class="link-btn" type="button" id="openPrivacyFoot">About &amp; GDPR Privacy Notice</button>
+  </footer>
+</div>
+
+<div class="priv-overlay" id="privacyOverlay" hidden>
+  <div class="priv-card" role="dialog" aria-modal="true" aria-labelledby="privTitle">
+    <div class="priv-head">
+      <h2 id="privTitle" style="margin:0;font-size:17px">About &amp; GDPR Privacy Notice</h2>
+      <button class="icon-btn" type="button" id="closePrivacyBtn" aria-label="Close privacy notice">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <ul class="priv-list">
+      <li><strong>Zero Personal Data Collected:</strong> This tool does not ask for or accept names, dates of birth, NHS/hospital numbers, clinician accounts, or free-text notes.</li>
+      <li><strong>No Storage (Transient Browser Memory Only):</strong> Zero cookies, <code>localStorage</code>, <code>sessionStorage</code>, <code>indexedDB</code>, or backend databases are used. Refreshing or closing the tab wipes all clinical inputs immediately.</li>
+      <li><strong>Zero Tracking or External Requests:</strong> All scoring, diagrams, BSP calculations, and printout QR codes are generated locally inside your browser with zero analytics or third-party data sharing.</li>
+      <li><strong>Educational &amp; Dentally Workflow Use:</strong> Copy read-only summary scores into your clinic&apos;s Dentally record to edit there. If printing handouts on a clinic computer, close the browser tab after use and follow your local clinical governance policy.</li>
+      <li><strong>Illustrative Images:</strong> Radiographs and cross-sections are generalised educational illustrations, not patient-specific images. Guidance is informed by NHS &amp; BSP patient resources.</li>
+    </ul>
+    <div style="display:flex;justify-content:flex-end">
+      <button class="btn primary" type="button" id="privOkBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="print-overlay" id="printOverlay" hidden>
+  <div class="po-bar" role="dialog" aria-modal="true" aria-labelledby="poTitle">
+    <div class="wrap po-inner">
+      <h2 id="poTitle">Print handout</h2>
+      <fieldset class="po-opts">
+        <legend class="sr-only">Sections to include</legend>
+        <label><input type="checkbox" id="po-chart" checked> Plaque &amp; bleeding scores</label>
+        <label><input type="checkbox" id="po-tepe" checked> Interdental brush map</label>
+        <label><input type="checkbox" id="po-gums" checked> Gum disease &amp; X-ray</label>
+        <label style="gap:8px">
+          <span style="color:var(--muted);font-size:12px">Diagnosis:</span>
+          <select id="poDiag" class="po-select" aria-label="Handout gum diagnosis">
+            <option value="auto">Auto (from BSP Calculator)</option>
+            <option value="healthy">Clinical Gingival Health</option>
+            <option value="gingivitis">Gingivitis</option>
+            <option value="mildmod">Mild–Mod Periodontitis (Stage I–II)</option>
+            <option value="severe">Severe Periodontitis (Stage III–IV / e.g. 4C)</option>
+            <option value="all">Show all 4 stages overview</option>
+          </select>
+        </label>
+      </fieldset>
+      <div class="po-actions">
+        <button class="btn" type="button" id="poClose">Close</button>
+        <button class="btn primary" type="button" id="poPrint">Print</button>
+      </div>
+      <p class="po-note" id="poNote" hidden>Printing is blocked inside this preview frame. Open hgdm-assistant.html directly on your computer to print or save as PDF.</p>
+    </div>
+  </div>
+  <div class="paper" id="paper"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f1 = v => (Math.round(v * 10) / 10).toString();
+const LOGO = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3.5c-2.6 0-4 2-4 4.6 0 2.3.9 3.7 1.6 5.6.6 1.7.8 3.4 1.2 5.2.3 1.4.9 2.1 1.7 2.1 1.1 0 1.4-1.3 1.7-2.9.3-1.6.7-3.6 2.3-3.6s2 2 2.3 3.6c.3 1.6.6 2.9 1.7 2.9.8 0 1.4-.7 1.7-2.1.4-1.8.6-3.5 1.2-5.2.7-1.9 1.6-3.3 1.6-5.6 0-2.6-1.4-4.6-4-4.6-1.8 0-2.8 1-4.5 1s-2.7-1-4.5-1z"/></svg>';
+
+const toastEl = $('#toast'); let toastT;
+function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2400); }
+
+function twoStep(btn, fn){
+  const orig = btn.textContent; let t;
+  const disarm = () => { delete btn.dataset.armed; btn.textContent = orig; };
+  btn.addEventListener('click', () => {
+    if (btn.dataset.armed){ clearTimeout(t); disarm(); fn(); }
+    else { btn.dataset.armed = '1'; btn.textContent = 'Tap again to clear'; t = setTimeout(disarm, 3000); }
+  });
+}
+
+/* ---------- tabs ---------- */
+const TABS = ['score','gums','interdental','staging','reference'];
+let current = 'score';
+function showTab(id, focus){
+  if (!TABS.includes(id)) id = 'score';
+  current = id;
+  $$('[role="tab"]').forEach(t => {
+    const on = t.dataset.tab === id;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;
+    if (on && focus) t.focus();
+  });
+  $$('.panel').forEach(p => { p.hidden = p.id !== 'panel-' + id; });
+  closePicker();
+  try { history.replaceState(null, '', '#' + id); } catch (e) {}
+}
+$('.tabs').addEventListener('click', e => { const t = e.target.closest('[role="tab"]'); if (t) showTab(t.dataset.tab); });
+$('.tabs').addEventListener('keydown', e => {
+  const i = TABS.indexOf(current); let n = null;
+  if (e.key === 'ArrowRight') n = (i + 1) % TABS.length;
+  else if (e.key === 'ArrowLeft') n = (i + TABS.length - 1) % TABS.length;
+  else if (e.key === 'Home') n = 0; else if (e.key === 'End') n = TABS.length - 1;
+  if (n !== null){ e.preventDefault(); showTab(TABS[n], true); }
+});
+
+/* =====================================================================
+   TAB 1 — Modified plaque & bleeding (HGDM)
+   ===================================================================== */
+const TEETH = [
+  {n:16, arch:'U', short:'Upper R 1st molar (16)',       name:'upper right first molar'},
+  {n:21, arch:'U', short:'Upper L central incisor (21)', name:'upper left central incisor'},
+  {n:24, arch:'U', short:'Upper L 1st premolar (24)',    name:'upper left first premolar'},
+  {n:44, arch:'L', short:'Lower R 1st premolar (44)',    name:'lower right first premolar'},
+  {n:41, arch:'L', short:'Lower R central incisor (41)', name:'lower right central incisor'},
+  {n:36, arch:'L', short:'Lower L 1st molar (36)',       name:'lower left first molar'}
+];
+const SURF = [
+  {k:'B', lab:'buccal'},
+  {k:'D', lab:'distal'},
+  {k:'L', lab:'palatal/lingual'},
+  {k:'M', lab:'mesial'}
+];
+const CODE_ORDER = ['B','M','D','L'];
+const surfName = (t, k) => k === 'L' ? (t.arch === 'U' ? 'palatal' : 'lingual') : SURF.find(s => s.k === k).lab;
+const surfCode = (t, k) => k === 'L' ? (t.arch === 'U' ? 'P' : 'L') : k;
+
+const score = {};
+function blankScore(){ TEETH.forEach(t => { score[t.n] = {missing:false, plaque:{B:0, M:0, D:0, L:0}, bleed:{B:false, M:false, D:false, L:false}}; }); }
+blankScore();
+
+const RO = 46, RI = 21;
+const pt = (r, a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)];
+const P = (r, a) => pt(r, a).map(v => v.toFixed(2)).join(',');
+function wedge(a0, a1){
+  const go = 2.4 / RO * 180 / Math.PI, gi = 2.4 / RI * 180 / Math.PI;
+  return `M${P(RO, a0 + go)} A${RO},${RO} 0 0 1 ${P(RO, a1 - go)} L${P(RI, a1 - gi)} A${RI},${RI} 0 0 0 ${P(RI, a0 + gi)} Z`;
+}
+const PL_WORD = ['no plaque', 'plaque found with probe (1)', 'visible plaque (2)'];
+const segLabel = (t, k, st) => `Tooth ${t.n} ${surfName(t, k)}: ${PL_WORD[st.plaque[k]]}, ${st.bleed[k] ? 'bleeding' : 'no bleeding'}`;
+const isRightSide = t => [1, 4].includes(Math.floor(t.n / 10));
+const SIDE = {left:[135, 225], right:[-45, 45], top:[-135, -45], bottom:[45, 135]};
+const LBL_POS = {left:[-55,0], right:[55,0], top:[0,-55], bottom:[0,55]};
+function sideFor(t, k){
+  const lower = t.arch === 'L', r = isRightSide(t);
+  if (k === 'B') return lower ? 'bottom' : 'top';
+  if (k === 'L') return lower ? 'top' : 'bottom';
+  if (k === 'M') return r ? 'right' : 'left';
+  return r ? 'left' : 'right';
+}
+const spanFor = (t, S) => SIDE[sideFor(t, S.k)];
+const surfLetter = (t, k) => k === 'L' ? (t.arch === 'U' ? 'P' : 'L') : k;
+
+function ringSVG(t, st, interactive){
+  let s = `<svg class="ring" viewBox="-64 -64 128 128" ${interactive ? `role="group" aria-label="Tooth ${t.n}, ${t.name}"` : 'aria-hidden="true"'}>`;
+  for (const S of SURF){
+    const pc = st.plaque[S.k], b = st.bleed[S.k], [a0, a1] = spanFor(t, S), mid = (a0 + a1) / 2;
+    const [dx, dy] = pt(39.5, mid), [nx, ny] = pt(29, mid);
+    s += `<g class="seg p${pc}${b ? ' has-b' : ''}" data-s="${S.k}"${interactive ? ` tabindex="${st.missing ? -1 : 0}" role="button" aria-label="${segLabel(t, S.k, st)}"` : ''}>`
+       + `<path d="${wedge(a0, a1)}"/><text class="pcode" x="${nx.toFixed(2)}" y="${ny.toFixed(2)}" text-anchor="middle" dominant-baseline="central">${pc || ''}</text>`
+       + `<circle class="bdot" cx="${dx.toFixed(2)}" cy="${dy.toFixed(2)}" r="5"/></g>`;
+  }
+  for (const k of CODE_ORDER){ const [x, y] = LBL_POS[sideFor(t, k)]; s += `<text class="slbl" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${surfLetter(t, k)}</text>`; }
+  s += `<circle class="hub" r="17.5">${interactive ? '<title>Right-click to clear this tooth</title>' : ''}</circle><text class="tnum" y="1" text-anchor="middle" dominant-baseline="central">${t.n}</text></svg>`;
+  return s;
+}
+
+const chart = $('#chart');
+function buildChart(){
+  const rows = [['Maxillary · Upper', TEETH.slice(0, 3)], ['Mandibular · Lower', TEETH.slice(3)]];
+  chart.innerHTML = rows.map(([lab, ts]) => `<div class="arch-label">${lab}</div>` + ts.map(t =>
+    `<div class="tooth" data-n="${t.n}"><div class="tooth-name">${t.short}</div>${ringSVG(t, score[t.n], true)}
+     <label class="miss"><input type="checkbox" id="miss-${t.n}" data-miss="${t.n}"><span class="switch" aria-hidden="true"></span>Missing / N</label></div>`).join('')).join('');
+}
+function paintTooth(n){
+  const card = $(`.tooth[data-n="${n}"]`), st = score[n], t = TEETH.find(x => x.n === n);
+  card.classList.toggle('is-missing', st.missing);
+  $$('.seg', card).forEach(g => {
+    const k = g.dataset.s, pc = st.plaque[k];
+    g.classList.remove('p0', 'p1', 'p2'); g.classList.add('p' + pc);
+    g.classList.toggle('has-b', st.bleed[k]);
+    $('.pcode', g).textContent = pc || '';
+    g.setAttribute('aria-label', segLabel(t, k, st));
+    g.setAttribute('tabindex', st.missing ? '-1' : '0');
+  });
+  $('input', card).checked = st.missing;
+}
+
+function calcScore(){
+  let pTot = 0, pMax = 0, b = 0, bMax = 0; const bs = [], present = [], missing = [], byGrade = [[], [], []];
+  for (const t of TEETH){
+    const st = score[t.n];
+    if (st.missing){ missing.push(t.n); continue; }
+    present.push(t.n); pMax += 6; bMax += 4;
+    const p = st.plaque;
+    pTot += p.B + Math.max(p.M, p.D) + p.L;
+    for (const k of CODE_ORDER) byGrade[p[k]].push(t.n + surfCode(t, k));
+    for (const k of CODE_ORDER) if (st.bleed[k]){ b++; bs.push(t.n + surfCode(t, k)); }
+  }
+  const pct = (x, m) => m ? Math.round(x * 100 / m) : null;
+  return {pTot, pMax, b, bMax, mps:pct(pTot, pMax), mbs:pct(b, bMax), bs, present, missing, byGrade};
+}
+const scoreBand = v => v === null ? ['none','No sites'] : v < 20 ? ['ok','On target <20%'] : v <= 30 ? ['warn','Amber 20–30%'] : ['bad','Red >30%'];
+const fmtPct = v => v === null ? '–' : v + '%';
+
+function mappedBrushesText(){
+  if (typeof tepe === 'undefined' || !tepe || !tepe.gaps) return '';
+  const byColor = {};
+  Object.entries(tepe.gaps).forEach(([gap, id]) => {
+    if (!byColor[id]) byColor[id] = [];
+    byColor[id].push(gap);
+  });
+  const parts = TEPE.filter(t => byColor[t.id]).map(t => `${t.name} (${t.mm} mm: ${byColor[t.id].join(', ')})`);
+  return parts.length ? `Interdental brushes: ${parts.join('; ')}.` : '';
+}
+
+function summaryText(c){
+  if (!c.pMax) return 'Plaque & Bleeding (MPS/MBS): no index teeth assessed (all marked missing).';
+  let s = `Plaque & Bleeding (MPS/MBS): MBS ${c.mbs}% (${c.b}/${c.bMax}), MPS ${c.mps}% (${c.pTot}/${c.pMax}). Index teeth ${c.present.join(', ')} assessed`;
+  s += c.missing.length ? `; ${c.missing.join(', ')} missing (N).` : '.';
+  const list = a => {
+    if (!a.length) return 'none';
+    const groups = [];
+    a.forEach(code => {
+      const tooth = code.slice(0, 2), surf = code.slice(2), last = groups[groups.length - 1];
+      if (last && last.tooth === tooth) last.surfs += surf; else groups.push({tooth, surfs:surf});
+    });
+    return groups.map(g => `${g.tooth} ${g.surfs}`).join(', ');
+  };
+  s += ` Plaque 2: ${list(c.byGrade[2])}. Plaque 1: ${list(c.byGrade[1])}.`;
+  if (c.bs.length) s += `\nBleeding: ${list(c.bs)}.`;
+  const incBrushes = $('#includeBrushesInNote');
+  if (!incBrushes || incBrushes.checked){
+    const bTxt = mappedBrushesText();
+    if (bTxt) s += `\n${bTxt}`;
+  }
+  const addons = $$('#clinAddons input:not(#includeBrushesInNote):checked').map(i => i.value);
+  if (addons.length) s += `\nClinical notes: ${addons.join('; ')}.`;
+  return s;
+}
+function setTile(id, v, frac, band){
+  const el = $('#' + id);
+  el.dataset.band = band[0];
+  $('.big', el).textContent = fmtPct(v);
+  $('.frac', el).textContent = frac;
+  $('.pill', el).textContent = band[1];
+  $('.fill', el).style.width = (v || 0) + '%';
+}
+function updateScores(){
+  const c = calcScore();
+  setTile('tile-mps', c.mps, `${c.pTot} / ${c.pMax} sites`, scoreBand(c.mps));
+  setTile('tile-mbs', c.mbs, `${c.b} / ${c.bMax} sites`, scoreBand(c.mbs));
+  $('#assessedCount').textContent = `${c.present.length} of 6`;
+  $('#sitesInfo').innerHTML = `Plaque max: <b>${c.pMax}</b> · Bleeding sites: <b>${c.bMax}</b>`;
+  const sum = $('#summary'); sum.value = summaryText(c); sum.rows = Math.max(2, sum.value.split('\n').length + 1);
+  if (typeof syncBspPlaqueFromMps === 'function') syncBspPlaqueFromMps(c.mps);
+}
+
+let tool = 'P';
+function setTool(t){ tool = t; $$('.tool').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t)); }
+$$('.tool').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+
+function act(n, k, t){
+  const st = score[n];
+  if (t === 'P') st.plaque[k] = (st.plaque[k] + 1) % 3;
+  else if (t === '0' || t === '1' || t === '2') st.plaque[k] = +t;
+  else if (t === 'B') st.bleed[k] = !st.bleed[k];
+  else { st.plaque[k] = 0; st.bleed[k] = false; }
+  paintTooth(n); updateScores();
+}
+let hoverSeg = null;
+chart.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') hoverSeg = segFrom(e); });
+chart.addEventListener('pointerleave', () => { hoverSeg = null; });
+function segFrom(e){
+  const g = e.target.closest && e.target.closest('.seg'); if (!g) return null;
+  const card = g.closest('.tooth'); if (!card || card.classList.contains('is-missing')) return null;
+  return [+card.dataset.n, g.dataset.s];
+}
+let lpTimer = null, lpAt = 0, suppressClick = false;
+chart.addEventListener('pointerdown', e => {
+  suppressClick = false;
+  if (e.pointerType === 'mouse') return;
+  const s = segFrom(e); if (!s) return;
+  clearTimeout(lpTimer);
+  lpTimer = setTimeout(() => { lpTimer = null; lpAt = Date.now(); suppressClick = true; act(s[0], s[1], 'B'); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} }, 500);
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev => chart.addEventListener(ev, () => { clearTimeout(lpTimer); lpTimer = null; }));
+let drag = null, mouseHandled = false;
+function dragApply(s){
+  const key = s[0] + s[1]; if (drag.seen.has(key)) return;
+  drag.seen.add(key);
+  const st = score[s[0]];
+  if (tool === 'P') st.plaque[s[1]] = Math.min(2, st.plaque[s[1]] + 1);
+  else if (tool === 'B') st.bleed[s[1]] = drag.bleedTo;
+  else { st.plaque[s[1]] = 0; st.bleed[s[1]] = false; }
+  paintTooth(s[0]); updateScores();
+}
+chart.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse' || e.button !== 0) return;
+  const s = segFrom(e); if (!s) return;
+  e.preventDefault(); mouseHandled = true;
+  const st = score[s[0]];
+  drag = {seen:new Set(), first:s, before:st.plaque[s[1]], bleedTo:!st.bleed[s[1]]};
+  dragApply(s);
+});
+window.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (tool === 'E' && hubTooth(el)) return wipeAt(el, drag.seen);
+  const s = el ? segFrom({target:el}) : null;
+  if (s) dragApply(s);
+});
+window.addEventListener('pointerup', () => {
+  if (!drag) return;
+  const [n, k] = drag.first;
+  if (drag.seen.size === 1 && tool === 'P' && drag.before === 2){ score[n].plaque[k] = 0; paintTooth(n); updateScores(); }
+  drag = null;
+});
+chart.addEventListener('click', e => {
+  const s = segFrom(e); if (!s) return;
+  if (mouseHandled){ mouseHandled = false; return; }
+  if (suppressClick){ suppressClick = false; return; }
+  act(s[0], s[1], tool);
+});
+chart.addEventListener('dblclick', e => { if (segFrom(e)) e.preventDefault(); });
+let wipe = null, rightPending = false;
+function hubTooth(el){
+  if (!el || !el.classList || !(el.classList.contains('hub') || el.classList.contains('tnum'))) return null;
+  const card = el.closest('.tooth'); return card && !card.classList.contains('is-missing') ? +card.dataset.n : null;
+}
+const wipeId = el => { const n = hubTooth(el); if (n) return 'T' + n; const s = segFrom({target:el}); return s ? s[0] + s[1] : null; };
+function wipeAt(el, seen){
+  const n = hubTooth(el), s = n ? null : segFrom({target:el});
+  const tooth = n || (s && s[0]); if (!tooth) return;
+  const ks = n ? CODE_ORDER : [s[1]];
+  let changed = false;
+  ks.forEach(k => { if (seen.has(tooth + k)) return; seen.add(tooth + k); const st = score[tooth]; if (st.plaque[k] || st.bleed[k]){ st.plaque[k] = 0; st.bleed[k] = false; changed = true; } });
+  if (changed){ paintTooth(tooth); updateScores(); }
+}
+chart.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse' || e.button !== 2) return;
+  rightPending = true; e.preventDefault();
+  const id = wipeId(e.target);
+  wipe = {first:e.target, firstId:id, active:!id, seen:new Set()};
+  chart.classList.add('wiping');
+});
+window.addEventListener('pointermove', e => {
+  if (!wipe) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY), id = el ? wipeId(el) : null;
+  if (!wipe.active && id !== wipe.firstId){ wipe.active = true; wipeAt(wipe.first, wipe.seen); }
+  if (wipe.active && el) wipeAt(el, wipe.seen);
+});
+window.addEventListener('pointerup', e => {
+  if (!wipe || e.button !== 2) return;
+  const w = wipe; wipe = null; chart.classList.remove('wiping');
+  if (w.active) return;
+  if (hubTooth(w.first)) { wipeAt(w.first, w.seen); return; }
+  const s = segFrom({target:w.first}); if (s) act(s[0], s[1], 'B');
+});
+document.addEventListener('contextmenu', e => { if (rightPending){ rightPending = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+chart.addEventListener('contextmenu', e => {
+  const s = segFrom(e); if (!s) return; e.preventDefault();
+  if (lpTimer){ clearTimeout(lpTimer); lpTimer = null; lpAt = Date.now(); suppressClick = true; act(s[0], s[1], 'B'); return; }
+  if (Date.now() - lpAt < 1200) return;
+  act(s[0], s[1], 'B');
+});
+chart.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const s = segFrom(e); if (!s) return; e.preventDefault(); act(s[0], s[1], tool);
+});
+chart.addEventListener('change', e => {
+  const n = +e.target.dataset.miss; if (!n) return;
+  const st = score[n]; st.missing = e.target.checked;
+  if (st.missing) CODE_ORDER.forEach(k => { st.plaque[k] = 0; st.bleed[k] = false; });
+  paintTooth(n); updateScores();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){ if (!$('#printOverlay').hidden) closePrint(); else closePicker(true); return; }
+  if (current !== 'score' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+  const k = e.key.toLowerCase();
+  const focusSeg = e.target.closest && e.target.closest('.seg') ? segFrom(e) : null;
+  const s = focusSeg || hoverSeg;
+  if (s && ['0','1','2','b','e'].includes(k)){ e.preventDefault(); act(s[0], s[1], k === 'b' ? 'B' : k === 'e' ? 'E' : k); return; }
+  if (k === 'p') setTool('P'); else if (k === 'b') setTool('B'); else if (k === 'e') setTool('E');
+});
+twoStep($('#resetChart'), () => { blankScore(); TEETH.forEach(t => paintTooth(t.n)); updateScores(); toast('Chart cleared'); });
+
+function copyText(text, fallbackEl){
+  const ok = () => toast('Copied to clipboard');
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select();
+    let done = false; try { done = document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+    if (done) ok(); else if (fallbackEl) { fallbackEl.focus(); fallbackEl.select(); toast('Press Ctrl+C to copy'); }
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback);
+    else fallback();
+  } catch (_) { fallback(); }
+}
+$('#copyNote').addEventListener('click', () => {
+  copyText($('#summary').value, $('#summary'));
+});
+$('#clinAddons').addEventListener('change', updateScores);
+
+/* =====================================================================
+   TAB 2 — Anatomical 4-Stage Cross-Sections & Radiographic Bone Levels
+   ===================================================================== */
+function bez(p, t){ const u = 1 - t; return [0, 1].map(i => u*u*u*p[0][i] + 3*u*u*t*p[1][i] + 3*u*t*t*p[2][i] + t*t*t*p[3][i]); }
+const EDGE = (() => {
+  const C = [[88,122],[82,100],[76,70],[84,46]], R = [[88,122],[90,170],[98,230],[114,282]], a = [];
+  for (let i = 0; i <= 60; i++){ a.push(bez(C, i / 60)); a.push(bez(R, i / 60)); }
+  return a.sort((p, q) => p[1] - q[1]);
+})();
+function edgeX(y){
+  if (y <= EDGE[0][1]) return EDGE[0][0];
+  for (let i = 1; i < EDGE.length; i++){
+    if (EDGE[i][1] >= y){ const [x0, y0] = EDGE[i-1], [x1, y1] = EDGE[i]; return y1 === y0 ? x0 : x0 + (x1 - x0) * (y - y0) / (y1 - y0); }
+  }
+  return EDGE[EDGE.length - 1][0];
+}
+const TOOTH_OUT = 'M88,122 C82,100 76,70 84,46 C90,30 104,26 112,34 C116,38 124,38 128,34 C136,26 150,30 156,46 C164,70 158,100 152,122 C150,170 142,230 126,282 C123,290 117,290 114,282 C98,230 90,170 88,122 Z';
+const ENAMEL = 'M88,122 C82,100 76,70 84,46 C90,30 104,26 112,34 C116,38 124,38 128,34 C136,26 150,30 156,46 C164,70 158,100 152,122 L146,116 C151,96 154,72 147,54 C141,42 132,44 127,46 C123,49 117,49 113,46 C108,44 99,42 93,54 C86,72 89,96 94,116 Z';
+const PULP = 'M106,66 C104,56 110,52 113,58 C116,62 124,62 127,58 C130,52 136,56 134,66 C133,90 131,110 128,140 C126,190 123,240 121,274 L119,274 C117,240 114,190 112,140 C109,110 107,90 106,66 Z';
+const MIR = 'translate(240,0) scale(-1,1)';
+
+// Realistic, intact tooth anatomy across all 4 stages; only gingiva, pocket depth, plaque/calculus, and alveolar bone vary.
+const STAGES = {
+  healthy:   {tip:112, gap:0,   attach:122, bone:140, bulge:0,  round:3, gumTop:'#f9c6ce', gum:'#f0a0ae', gumLine:'#d27a8a', label:'Clinical Gingival Health: firm pink gums, snug margin, normal bone ~1–2mm below CEJ, intact PDL'},
+  gingivitis:{tip:100, gap:2.5, attach:124, bone:140, bulge:14, round:7, gumTop:'#f17d8f', gum:'#d9475f', gumLine:'#b02f48', label:'Gingivitis: inflamed red swollen margin, plaque at cervical margin, 100% bone intact'},
+  perioMod:  {tip:124, gap:9,   attach:172, bone:182, bulge:8,  round:8, gumTop:'#d65d71', gum:'#a83249', gumLine:'#7c1e31', label:'Periodontitis (Mild to Moderate): attachment loss, subgingival calculus, mild-moderate horizontal bone loss'},
+  perioAdv:  {tip:152, gap:15,  attach:218, bone:226, bulge:4,  round:9, gumTop:'#bb4960', gum:'#8c2238', gumLine:'#6a1729', label:'Severe Periodontitis: horizontal bone loss past mid-root, calculus, gingival recession'},
+  vertical:  {tip:112, gap:0,   attach:122, bone:140, bulge:0,  round:3, gumTop:'#f9c6ce', gum:'#f0a0ae', gumLine:'#d27a8a', label:'Vertical / Angular Bone Loss: localized V-shaped bone defect along an intact smooth root surface'}
+};
+const gapAt = (o, y) => o.gap * (1 - Math.pow(Math.min(1, Math.max(0, (y - o.tip) / Math.max(1, o.attach - o.tip))), 3));
+function gumD(o){
+  const r = o.round, tipX = edgeX(o.tip) - o.gap - 1, y1 = o.tip + r;
+  let d = `M30,335 L30,${o.tip + 62} C30,${f1(o.tip + 26 - o.bulge)} ${f1(tipX - 34)},${f1(o.tip - 4 - o.bulge * .7)} ${f1(tipX - r)},${f1(o.tip)}`;
+  d += ` Q${f1(tipX + 1)},${f1(o.tip)} ${f1(edgeX(y1) - gapAt(o, y1) - 0.6)},${f1(y1)}`;
+  for (let y = Math.ceil(y1) + 3; y <= o.attach; y += 3) d += ` L${f1(edgeX(y) - gapAt(o, y) - 0.6)},${y}`;
+  const y2 = o.bone + 14;
+  return d + ` L${f1(edgeX(y2) - 0.6)},${y2} L70,335 Z`;
+}
+function boneD(by, rough){
+  const pts = []; for (let y = by; y <= 280; y += 5) pts.push([edgeX(y) - 5, y]);
+  const lx0 = pts[0][0], last = pts[pts.length - 1];
+  let d = rough
+    ? `M42,335 L42,${by+22} C48,${by+14} 56,${by+18} 64,${by+11} C72,${by+4} 80,${by+2} ${f1(lx0)},${by}`
+    : `M42,335 L42,${by+28} C44,${by+12} ${f1(lx0 - 24)},${by+1} ${f1(lx0)},${by}`;
+  pts.forEach(([x, y]) => { d += ` L${f1(x)},${y}`; });
+  d += ` C108,290 114,296 120,296 C126,296 132,290 ${f1(240 - last[0])},${last[1]}`;
+  for (let i = pts.length - 1; i >= 0; i--) d += ` L${f1(240 - pts[i][0])},${pts[i][1]}`;
+  d += rough
+    ? ` C160,${by+2} 168,${by+4} 176,${by+11} C184,${by+18} 192,${by+14} 198,${by+22}`
+    : ` C${f1(264 - lx0)},${by+1} 196,${by+12} 198,${by+28}`;
+  return d + ' L198,335 Z';
+}
+function pocketD(o){
+  const y0 = o.tip + o.round;
+  let d = `M${f1(edgeX(y0))},${y0}`;
+  for (let y = y0; y <= o.attach; y += 3) d += ` L${f1(edgeX(y))},${y}`;
+  for (let y = o.attach; y >= y0; y -= 3) d += ` L${f1(edgeX(y) - gapAt(o, y) - 0.6)},${y}`;
+  return d + ' Z';
+}
+function calcD(y0, y1){
+  let d = `M${f1(edgeX(y0))},${y0}`, i = 0;
+  for (let y = y0; y <= y1; y += 4, i++) d += ` L${f1(edgeX(y) - (i % 2 ? 5.2 : 2.2))},${y}`;
+  return d + ` L${f1(edgeX(y1))},${y1} Z`;
+}
+function plaqueD(y0, y1, th){
+  let d = `M${f1(edgeX(y0))},${y0}`; const n = 10;
+  for (let i = 0; i <= n; i++){ const y = y0 + (y1 - y0) * i / n, w = th * Math.sin(Math.PI * i / n) * (0.8 + 0.25 * Math.sin(i * 2.3)); d += ` L${f1(edgeX(y) - w)},${f1(y)}`; }
+  return d + ' Z';
+}
+const dropD = (x, y, k = 1) => { const a = 4.5 * k, b = 6 * k, c = 11 * k;
+  return `M${f1(x)},${f1(y)} C${f1(x-a)},${f1(y+b)} ${f1(x-a)},${f1(y+c)} ${f1(x)},${f1(y+c)} C${f1(x+a)},${f1(y+c)} ${f1(x+a)},${f1(y+b)} ${f1(x)},${f1(y)} Z`; };
+const both = el => el + el.replace(/^<(\w+)/, `<$1 transform="${MIR}"`);
+
+function callout(side, ty, tx, tyT, text, onLight){
+  const lines = text.split('\n'), x = side === 'L' ? 76 : 284, anchor = side === 'L' ? 'end' : 'start';
+  const lx = side === 'L' ? 80 : 280, ly = ty - 4 + (lines.length - 1) * 6.5;
+  const col = onLight ? '#173453' : '#E2E8F0';
+  const lineCol = onLight ? '#385C80' : '#7DD3FC';
+  return `<g><path d="M${lx},${f1(ly)} L${f1(tx)},${f1(tyT)}" stroke="${lineCol}" stroke-width="1.2" fill="none"/><circle cx="${f1(tx)}" cy="${f1(tyT)}" r="2.6" fill="${lineCol}"/>`
+    + `<text x="${x}" y="${ty}" text-anchor="${anchor}" fill="${col}" font-size="11" font-weight="600">${lines.map((l, i) => `<tspan x="${x}" dy="${i ? 13 : 0}">${esc(l)}</tspan>`).join('')}</text></g>`;
+}
+
+function verticalBoneD(){
+  // Left side remains normal crest height (y=140); right side slopes steeply down into a localized V-shaped angular defect (y=232)
+  const ptsL = []; for (let y = 140; y <= 280; y += 5) ptsL.push([edgeX(y) - 5, y]);
+  const ptsR = []; for (let y = 232; y <= 280; y += 5) ptsR.push([240 - (edgeX(y) - 5), y]);
+  const lx0 = ptsL[0][0], lastL = ptsL[ptsL.length - 1];
+  let d = `M42,335 L42,168 C44,152 ${f1(lx0 - 24)},141 ${f1(lx0)},140`;
+  ptsL.forEach(([x, y]) => { d += ` L${f1(x)},${y}`; });
+  d += ` C108,290 114,296 120,296 C126,296 132,290 ${f1(ptsR[ptsR.length - 1][0])},${ptsR[ptsR.length - 1][1]}`;
+  for (let i = ptsR.length - 1; i >= 0; i--) d += ` L${f1(ptsR[i][0])},${ptsR[i][1]}`;
+  // Steep V-shaped angular wall ascending back up to right normal crest at x=198, y=144
+  d += ` L176,162 C184,150 192,146 198,144 L198,335 Z`;
+  return d;
+}
+
+function eduSVG(stage, pfx, onLight = false){
+  const o = STAGES[stage], id = pfx + 'edu-' + stage, OX = 60;
+  const perio = stage === 'perioMod' || stage === 'perioAdv', ging = stage === 'gingivitis', vert = stage === 'vertical';
+  const gum = gumD(o);
+  let g = vert
+    ? `<path d="${gum}" fill="url(#${id}-gum)" stroke="${o.gumLine}" stroke-width="1.4"/>`
+      + `<path d="M210,335 L210,174 C210,148 186,120 166,118 L156,142 L152,226 L176,250 L170,335 Z" fill="url(#${id}-gum)" stroke="#b02f48" stroke-width="1.4" transform="translate(0,0)"/>`
+    : both(`<path d="${gum}" fill="url(#${id}-gum)" stroke="${o.gumLine}" stroke-width="1.4"/>`);
+  if (!perio && !vert){
+    let gf = '';
+    for (let y = o.attach + 3; y <= o.bone - 2; y += 4){ const x = edgeX(y); gf += `M${f1(x - 0.5)},${y} L${f1(x - 15)},${y - 4} `; }
+    g += both(`<path d="${gf}" stroke="${o.gumLine}" stroke-opacity=".55" stroke-width="1.1" fill="none"/>`);
+  }
+  g += `<path d="${vert ? verticalBoneD() : boneD(o.bone, perio)}" fill="url(#${id}-trab)" stroke="#b98d50" stroke-width="1.8"/>`;
+  g += `<path d="${TOOTH_OUT}" fill="none" stroke="#f1c3c6" stroke-width="10" clip-path="url(#${id}-below)"/>`;
+  let fib = '';
+  for (let y = o.bone + 6; y <= 274; y += 7){
+    const x = edgeX(y);
+    fib += `M${f1(x - 0.5)},${y} L${f1(x - 5)},${y + 2.5} `;
+    if (!vert || y >= 232) fib += `M${f1(240 - x + 0.5)},${y} L${f1(240 - x + 5)},${y + 2.5} `;
+  }
+  g += `<path d="${fib}" stroke="#c45e6b" stroke-width="1.2" fill="none"${perio ? ' stroke-dasharray="2 1.6"' : ''}/>`;
+  if (perio) g += both(`<path d="${pocketD(o)}" fill="#1c070d" fill-opacity=".88" stroke="#f9c9d0" stroke-width="1.2"/>`);
+  if (vert){
+    // Angular pocket shadow strictly in the bone defect beside the intact root
+    g += `<path d="M${f1(edgeX(124))},124 L${f1(240 - edgeX(124))},124" fill="none"/>`;
+    const r0 = 240 - edgeX(124), r1 = 240 - edgeX(226);
+    g += `<path d="M${f1(r0)},124 L${f1(r0 + 14)},136 L176,162 L${f1(r1 + 4)},226 L${f1(r1)},226 Z" fill="#1c070d" fill-opacity=".86" stroke="#38BDF8" stroke-width="1.2"/>`;
+    g += `<path d="M${f1(240 - edgeX(142))},142 L${f1(240 - edgeX(208))},208" stroke="#78562b" stroke-width="4" stroke-linecap="round"/>`;
+  }
+  // Intact tooth outline, enamel, and pulp (100% smooth, zero fractures/cracks in every stage)
+  g += `<path d="${TOOTH_OUT}" fill="url(#${id}-dentin)" stroke="#b39765" stroke-width="1.4"/><path d="${ENAMEL}" fill="url(#${id}-enamel)" stroke="#cfc6b2" stroke-width="1"/><path d="${PULP}" fill="url(#${id}-pulp)" stroke="#cf6273" stroke-width="1"/>`;
+  let labels = '';
+  if (stage === 'healthy'){
+    labels += callout('L', 114, OX + 62, 126, 'Firm pink\ngums', onLight);
+    labels += callout('L', 194, OX + 68, 148, 'Normal bone\n1–2mm CEJ', onLight);
+    labels += callout('R', 100, OX + 240 - edgeX(113) + 1, 114, 'Snug\nmargin', onLight);
+    labels += callout('R', 216, OX + 240 - edgeX(220) + 2.5, 220, 'Intact\nPDL', onLight);
+  }
+  if (ging){
+    g += both(`<path d="${plaqueD(84, 104, 6)}" fill="#e8d07a" stroke="#c4a447" stroke-width="1"/>`);
+    const tipX = edgeX(o.tip) - o.gap - 1;
+    const G = [[30, o.tip + 62], [30, o.tip + 26 - o.bulge], [tipX - 34, o.tip - 4 - o.bulge * .7], [tipX, o.tip]];
+    const D = [bez(G, .94), bez(G, .74)].map(([x, y]) => [x, y + 3]);
+    D.forEach(([x, y], i) => { g += both(`<path d="${dropD(x, y, i ? 1.1 : 1.3)}" fill="#ef4444" stroke="#ffffff" stroke-width="1.2"/>`); });
+    labels += callout('L', 136, OX + 56, 124, 'Red, swollen\nmargin', onLight);
+    labels += callout('L', 214, OX + 68, 155, '100% bone\nintact', onLight);
+    labels += callout('R', 76, OX + 240 - edgeX(94) + 4, 94, 'Cervical\nplaque', onLight);
+    labels += callout('R', 136, OX + 240 - D[0][0], D[0][1] + 9, 'Bleeding', onLight);
+  }
+  if (stage === 'perioMod'){
+    g += both(`<path d="${plaqueD(108, 126, 4.5)}" fill="#e8d07a" stroke="#c4a447" stroke-width="1"/>`);
+    g += both(`<path d="${calcD(126, 168)}" fill="#78562b" stroke="#4a3519" stroke-width="1"/>`);
+    const ox = edgeX(142) - 6;
+    g += `<path d="M44,142 L${f1(ox)},142 M${f1(240 - ox)},142 L196,142" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>`;
+    labels += callout('L', 136, OX + 68, 142, 'Original\nbone level', onLight);
+    labels += callout('L', 206, OX + 64, 194, 'Horizontal\nbone loss', onLight);
+    labels += callout('R', 148, OX + 240 - edgeX(148) + 6, 148, 'Periodontal\npocket', onLight);
+    labels += callout('R', 212, OX + 240 - edgeX(160) + 4, 160, 'Subgingival\ncalculus', onLight);
+  }
+  if (stage === 'perioAdv'){
+    g += both(`<path d="${plaqueD(132, 152, 4)}" fill="#e8d07a" stroke="#c4a447" stroke-width="1"/>`);
+    g += both(`<path d="${calcD(152, 210)}" fill="#6b4f2a" stroke="#4a3519" stroke-width="1"/>`);
+    const ox = edgeX(142) - 6;
+    g += `<path d="M44,142 L${f1(ox)},142 M${f1(240 - ox)},142 L196,142" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>`;
+    g += `<path d="M94,16 L146,16 M94,16 l7,-4.5 M94,16 l7,4.5 M146,16 l-7,-4.5 M146,16 l-7,4.5" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" fill="none"/>`;
+    labels += callout('L', 152, OX + edgeX(160) - 22, 162, 'Recession', onLight);
+    labels += callout('L', 246, OX + 62, 240, 'Past mid-root\nbone loss', onLight);
+    labels += callout('R', 20, OX + 148, 16, 'Mobility', onLight);
+    labels += callout('R', 136, OX + 240 - edgeX(142) + 12, 142, 'Original bone', onLight);
+    labels += callout('R', 194, OX + 240 - edgeX(185) + 8, 185, 'Pocket &\ncalculus', onLight);
+  }
+  if (vert){
+    labels += callout('L', 180, OX + 66, 148, 'Normal\nbone side', onLight);
+    labels += callout('R', 142, OX + 178, 168, 'Localized\nV-defect', onLight);
+    labels += callout('R', 236, OX + 240 - edgeX(220) + 4, 224, 'Intact\nsmooth root', onLight);
+  }
+  const defs = `<defs>`
+    + `<linearGradient id="${id}-gum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.gumTop}"/><stop offset=".45" stop-color="${o.gum}"/><stop offset="1" stop-color="${o.gumLine}"/></linearGradient>`
+    + `<radialGradient id="${id}-enamel" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ebe6d8"/></radialGradient>`
+    + `<linearGradient id="${id}-dentin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9eed6"/><stop offset="1" stop-color="#e6cf9f"/></linearGradient>`
+    + `<linearGradient id="${id}-pulp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5a3ae"/><stop offset="1" stop-color="#d9687a"/></linearGradient>`
+    + `<pattern id="${id}-trab" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#efdcb4"/>`
+    + `<path d="M3,5 q3,-3 6,0 t5,2 M12,14 q3,-4 7,-1 M2,16 q2,3 6,2 M15,3 q2,2 5,1" stroke="#cfae74" stroke-width="1.3" fill="none"/>`
+    + `<circle cx="8" cy="11" r="1.6" fill="#d9bb83"/><circle cx="18" cy="9" r="1.2" fill="#d9bb83"/><circle cx="12" cy="20" r="1.4" fill="#d9bb83"/></pattern>`
+    + `<clipPath id="${id}-below"><rect x="0" y="${o.bone - 1}" width="240" height="${340 - o.bone}"/></clipPath></defs>`;
+  return `<svg viewBox="0 0 360 335" role="img" aria-label="${esc(o.label)}">${defs}<g transform="translate(${OX},0)">${g}</g>${labels}</svg>`;
+}
+
+// Radiographic Bitewing SVG Generator (dark radiograph film look with CEJ, lamina dura & crest levels)
+function radSVG(kind){
+  // Two adjacent posterior teeth on greyscale radiographic film (240x160)
+  // CEJ at y=68, Root apexes around y=148
+  const boneConfig = {
+    normal:   {crestY: 75,  corticated: true,  angular: false, accent:'#10B981', tag:'1–2mm below CEJ'},
+    slight:   {crestY: 81,  corticated: false, angular: false, accent:'#F59E0B', tag:'Crestal flattening'},
+    moderate: {crestY: 96,  corticated: false, angular: false, accent:'#F97316', tag:'15–30% loss'},
+    severe:   {crestY: 122, corticated: false, angular: false, accent:'#EF4444', tag:'>50% past mid-root'},
+    vertical: {crestY: 78,  corticated: false, angular: true,  accent:'#A855F7', tag:'Angular V-defect'}
+  }[kind];
+
+  const cY = boneConfig.crestY;
+  // Alveolar bone polygon between and around teeth
+  const bonePath = boneConfig.angular
+    ? `M 0,78 L 28,78 L 28,160 L 82,160 L 82,78 L 116,78 L 136,124 L 154,124 L 154,160 L 210,160 L 210,78 L 240,78 L 240,160 L 0,160 Z`
+    : `M 0,${cY} L 240,${cY} L 240,160 L 0,160 Z`;
+
+  // Two realistic molar/premolar silhouettes on bitewing
+  const tooth = (cx) => `
+    <g>
+      <path d="M ${cx-26},68 C ${cx-30},48 ${cx-28},26 ${cx-14},22 C ${cx-6},20 ${cx-2},25 ${cx},25 C ${cx+2},25 ${cx+6},20 ${cx+14},22 C ${cx+28},26 ${cx+30},48 ${cx+26},68 L ${cx+22},142 C ${cx+21},148 ${cx+13},148 ${cx+11},140 L ${cx+3},106 C ${cx+1},101 ${cx-1},101 ${cx-3},106 L ${cx-11},140 C ${cx-13},148 ${cx-21},148 ${cx-22},142 Z" fill="url(#rad-dentin-${kind})" stroke="#8ea1b8" stroke-width="1"/>
+      <path d="M ${cx-26},68 C ${cx-30},48 ${cx-28},26 ${cx-14},22 C ${cx-6},20 ${cx-2},25 ${cx},25 C ${cx+2},25 ${cx+6},20 ${cx+14},22 C ${cx+28},26 ${cx+30},48 ${cx+26},68 L ${cx+20},62 C ${cx+22},46 ${cx+20},32 ${cx+12},29 C ${cx+5},27 ${cx+2},31 ${cx},31 C ${cx-2},31 ${cx-5},27 ${cx-12},29 C ${cx-20},32 ${cx-22},46 ${cx-20},62 Z" fill="url(#rad-enamel-${kind})"/>
+      <path d="M ${cx-11},58 C ${cx-12},46 ${cx-6},42 ${cx},46 C ${cx+6},42 ${cx+12},46 ${cx+11},58 L ${cx+9},74 L ${cx+15},134 L ${cx+12},134 L ${cx+5},82 L ${cx-5},82 L ${cx-12},134 L ${cx-15},134 L ${cx-9},74 Z" fill="#18202c"/>
+    </g>`;
+
+  // Lamina dura line along crest/roots
+  const lamina = boneConfig.corticated
+    ? `<path d="M 83,144 L 83,75 L 157,75 L 157,144" fill="none" stroke="#dbe7f5" stroke-width="1.8" opacity=".88"/>`
+    : boneConfig.angular
+      ? `<path d="M 83,144 L 83,78 L 116,78 L 136,124 L 157,124 L 157,144" fill="none" stroke="#9fb3c8" stroke-width="1.2" stroke-dasharray="3 2" opacity=".75"/>`
+      : `<path d="M 83,${cY} L 157,${cY}" fill="none" stroke="#9fb3c8" stroke-width="1.2" stroke-dasharray="3 2" opacity=".75"/>`;
+
+  return `<svg viewBox="0 0 240 160" role="img" aria-label="Radiograph showing ${esc(boneConfig.tag)}">
+    <defs>
+      <linearGradient id="rad-enamel-${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+      <linearGradient id="rad-dentin-${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset="1" stop-color="#8b9bb0"/></linearGradient>
+      <pattern id="rad-bone-${kind}" width="14" height="14" patternUnits="userSpaceOnUse">
+        <rect width="14" height="14" fill="#3a4759"/>
+        <path d="M0,4 L14,4 M4,0 L4,14 M2,10 L12,7" stroke="#5b6d85" stroke-width=".9" opacity=".65"/>
+        <circle cx="9" cy="10" r="1" fill="#6b7f99" opacity=".6"/>
+      </pattern>
+    </defs>
+    <rect width="240" height="160" fill="#0d131d"/>
+    <path d="${bonePath}" fill="url(#rad-bone-${kind})"/>
+    ${tooth(58)}
+    ${tooth(182)}
+    ${lamina}
+    <line x1="8" y1="68" x2="232" y2="68" stroke="#38BDF8" stroke-width="1" stroke-dasharray="4 3" opacity=".75"/>
+    <text x="10" y="64" fill="#7DD3FC" font-size="8.5" font-weight="700">CEJ</text>
+    ${boneConfig.angular
+      ? `<path d="M 136,78 L 136,120" stroke="${boneConfig.accent}" stroke-width="1.8" marker-end="none"/><circle cx="136" cy="122" r="3" fill="${boneConfig.accent}"/>`
+      : `<line x1="86" y1="${cY}" x2="154" y2="${cY}" stroke="${boneConfig.accent}" stroke-width="2"/>`}
+    <rect x="6" y="6" width="114" height="16" rx="4" fill="rgba(7,14,27,.82)" stroke="${boneConfig.accent}" stroke-opacity=".5"/>
+    <text x="12" y="17" fill="#F1F5F9" font-size="9" font-weight="700">${esc(boneConfig.tag)}</text>
+  </svg>`;
+}
+
+/* =====================================================================
+   TAB 3 — Interdental Brush Size Guide (7 sizes including Purple 1.1 mm)
+   ===================================================================== */
+const TEPE = [
+  {id:'pink',   name:'Pink',   mm:'0.4',  iso:0, c:'#F472B6'},
+  {id:'orange', name:'Orange', mm:'0.45', iso:1, c:'#FB923C'},
+  {id:'red',    name:'Red',    mm:'0.5',  iso:2, c:'#EF4444'},
+  {id:'blue',   name:'Blue',   mm:'0.6',  iso:3, c:'#3B82F6'},
+  {id:'yellow', name:'Yellow', mm:'0.7',  iso:4, c:'#FACC15'},
+  {id:'green',  name:'Green',  mm:'0.8',  iso:5, c:'#22C55E'},
+  {id:'purple', name:'Purple', mm:'1.1',  iso:6, c:'#A855F7'}
+];
+const TEPE_BY = Object.fromEntries(TEPE.map(t => [t.id, t]));
+const INSTR = [
+  ['Use once a day, ideally before bed', true],
+  ['Gently slide back and forth 2–3 times in each gap', true],
+  ['Never force a brush into a gap', true],
+  ['Use an electric toothbrush (small oscillating head)', false],
+  ['Use a single-tufted brush around back teeth & tricky margins', false],
+  ['Use floss harps for tight contacts where brushes do not fit', false],
+  ['Spit out fluoride toothpaste after brushing — do not rinse', false],
+  ['Bend the neck slightly to reach back teeth', false],
+  ['Replace the brush when the wire bends or bristles wear', false],
+  ['Some mild bleeding initially is normal and settles in 1–2 weeks', false],
+  ['Look online for more instructions & brushing/interdental videos', false]
+];
+const tepe = {gaps:{}, hide8:false, missing:new Set(), brush:null, removing:false};
+const W_U = {1:46,2:35,3:41,4:38,5:36,6:54,7:49,8:45}, H_U = {1:57,2:49,3:54,4:46,5:43,6:41,7:38,8:35};
+const W_L = {1:29,2:32,3:38,4:38,5:39,6:59,7:57,8:54}, H_L = {1:49,2:51,3:59,4:46,5:43,6:41,7:38,8:35};
+const GAPW = 12;
+const gumU = x => { const t = (x - 500) / 470; return 100 - 34 * t * t; };
+const gumL = x => { const t = (x - 500) / 470; return 272 + 34 * t * t; };
+const kindOf = n => { const d = n % 10; return d <= 2 ? 'i' : d === 3 ? 'c' : d <= 5 ? 'p' : 'm'; };
+function archSeq(upper, hide8){
+  const r = upper ? 1 : 4, l = upper ? 2 : 3, out = [];
+  for (let i = 8; i >= 1; i--) if (!(hide8 && i === 8)) out.push(r * 10 + i);
+  for (let i = 1; i <= 8; i++) if (!(hide8 && i === 8)) out.push(l * 10 + i);
+  return out;
+}
+function layoutArch(upper, hide8){
+  const seq = archSeq(upper, hide8), W = upper ? W_U : W_L;
+  const total = seq.reduce((a, n) => a + W[n % 10], 0) + (seq.length - 1) * GAPW;
+  let x = 500 - total / 2;
+  return seq.map(n => { const w = W[n % 10], o = {n, x, w, cx:x + w / 2}; x += w + GAPW; return o; });
+}
+function toothPath(kind, x, y0, w, h, dir){
+  const X = v => f1(x + v), Y = v => f1(y0 + dir * v), top = -16;
+  if (kind === 'i') return `M${X(0)},${Y(top)} L${X(w)},${Y(top)} C${X(w+1)},${Y(h*.55)} ${X(w)},${Y(h*.92)} ${X(w*.82)},${Y(h)} L${X(w*.18)},${Y(h)} C${X(0)},${Y(h*.92)} ${X(-1)},${Y(h*.55)} ${X(0)},${Y(top)} Z`;
+  if (kind === 'c') return `M${X(0)},${Y(top)} L${X(w)},${Y(top)} C${X(w+1)},${Y(h*.5)} ${X(w*.8)},${Y(h*.82)} ${X(w*.5)},${Y(h)} C${X(w*.2)},${Y(h*.82)} ${X(-1)},${Y(h*.5)} ${X(0)},${Y(top)} Z`;
+  if (kind === 'p') return `M${X(0)},${Y(top)} L${X(w)},${Y(top)} C${X(w+1)},${Y(h*.55)} ${X(w*.88)},${Y(h*.9)} ${X(w*.5)},${Y(h)} C${X(w*.12)},${Y(h*.9)} ${X(-1)},${Y(h*.55)} ${X(0)},${Y(top)} Z`;
+  return `M${X(0)},${Y(top)} L${X(w)},${Y(top)} C${X(w+1)},${Y(h*.6)} ${X(w*.96)},${Y(h*.96)} ${X(w*.78)},${Y(h)} C${X(w*.66)},${Y(h*.96)} ${X(w*.6)},${Y(h*.9)} ${X(w*.5)},${Y(h*.94)} C${X(w*.4)},${Y(h*.9)} ${X(w*.34)},${Y(h*.96)} ${X(w*.22)},${Y(h)} C${X(w*.04)},${Y(h*.96)} ${X(-1)},${Y(h*.6)} ${X(0)},${Y(top)} Z`;
+}
+function gumPath(L, upper){
+  const g = upper ? gumU : gumL, s = upper ? 1 : -1, band = 46;
+  const first = L[0], last = L[L.length - 1], A = first.x - 22, B = last.x + last.w + 22;
+  let d = `M${f1(A)},${f1(g(A) + 4 * s)}`;
+  L.forEach((t, i) => {
+    const isLast = i === L.length - 1, top = g(t.cx) - 7 * s;
+    d += ` C${f1(t.x + 3)},${f1(g(t.x) - 2 * s)} ${f1(t.x + t.w * .22)},${f1(top)} ${f1(t.cx)},${f1(top)}`;
+    if (isLast){ d += ` C${f1(t.x + t.w * .78)},${f1(top)} ${f1(t.x + t.w - 3)},${f1(g(B) - 2 * s)} ${f1(B)},${f1(g(B) + 4 * s)}`; return; }
+    const gx = t.x + t.w + GAPW / 2, gy = g(gx);
+    d += ` C${f1(t.x + t.w * .78)},${f1(top)} ${f1(t.x + t.w - 2)},${f1(gy + 2 * s)} ${f1(gx - 5)},${f1(gy + 14 * s)}`;
+    d += ` C${f1(gx - 3)},${f1(gy + 21 * s)} ${f1(gx + 3)},${f1(gy + 21 * s)} ${f1(gx + 5)},${f1(gy + 14 * s)}`;
+  });
+  d += ` L${f1(B)},${f1(g(B) - band * s)}`;
+  for (let x = B - 25; x > A; x -= 25) d += ` L${f1(x)},${f1(g(x) - band * s)}`;
+  return d + ` L${f1(A)},${f1(g(A) - band * s)} Z`;
+}
+function gapList(){
+  const U = layoutArch(true, tepe.hide8), L = layoutArch(false, tepe.hide8);
+  const mk = (arr, upper) => arr.slice(0, -1).map((a, i) => { const b = arr[i + 1], gx = a.x + a.w + GAPW / 2; return {key:`${a.n}-${b.n}`, a:a.n, b:b.n, x:gx, y:upper ? gumU(gx) + 31 : gumL(gx) - 31, upper}; })
+    .filter(g => !tepe.missing.has(g.a) && !tepe.missing.has(g.b));
+  return {U, L, gaps:[...mk(U, true), ...mk(L, false)]};
+}
+function gapMarkup(g, interactive){
+  const c = TEPE_BY[tepe.gaps[g.key]];
+  const aria = interactive ? ` tabindex="0" role="button" aria-label="Gap between ${g.a} and ${g.b}: ${c ? `${c.name} ${c.mm} mm` : 'no brush chosen'}"` : '';
+  return `<g class="gap${c ? ' set' : ''}" data-gap="${g.key}"${aria}>${interactive ? `<circle class="hit" cx="${f1(g.x)}" cy="${f1(g.y)}" r="22"/>` : ''}`
+    + (c ? `<circle class="ring-shadow" cx="${f1(g.x)}" cy="${f1(g.y + 1)}" r="15"/>` : '')
+    + `<circle class="dot" cx="${f1(g.x)}" cy="${f1(g.y)}" r="${c ? 13.5 : 12}"${c ? ` style="fill:${c.c}"` : ''}/></g>`;
+}
+function tepeSVG(interactive){
+  const {U, L, gaps} = gapList();
+  const tooth = (t, upper) => `<path class="tt${tepe.missing.has(t.n) ? ' gone' : ''}" fill="url(#${interactive ? 'tpi' : 'tpp'}-tooth)" data-n="${t.n}" d="${upper
+    ? toothPath(kindOf(t.n), t.x, gumU(t.cx), t.w, H_U[t.n % 10], 1)
+    : toothPath(kindOf(t.n), t.x, gumL(t.cx), t.w, H_L[t.n % 10], -1)}"><title>Tooth ${t.n}${tepe.missing.has(t.n) ? ' (missing)' : ''}</title></path>`;
+  const gid = interactive ? 'tpi' : 'tpp';
+  let s = `<svg viewBox="0 0 1000 358" ${interactive ? 'role="group" aria-label="Interdental gap map. Patient\'s right is on the left."' : 'aria-hidden="true"'}>`;
+  s += `<defs><linearGradient id="${gid}-tooth" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cbd5e1"/><stop offset=".3" stop-color="#ffffff"/><stop offset=".7" stop-color="#f8fafc"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>`
+     + `<linearGradient id="${gid}-gumU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#db6c7b"/><stop offset="1" stop-color="#f2a7b1"/></linearGradient>`
+     + `<linearGradient id="${gid}-gumL" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#db6c7b"/><stop offset="1" stop-color="#f2a7b1"/></linearGradient></defs>`;
+  s += `<text class="arch-cap" x="500" y="16" text-anchor="middle">UPPER</text><text class="arch-cap" x="500" y="346" text-anchor="middle">LOWER</text>`;
+  s += `<g class="t-teeth">` + U.map(t => tooth(t, true)).join('') + L.map(t => tooth(t, false)).join('') + `</g>`;
+  s += `<path class="t-gum" fill="url(#${gid}-gumU)" d="${gumPath(U, true)}"/><path class="t-gum" fill="url(#${gid}-gumL)" d="${gumPath(L, false)}"/>`;
+  s += U.map(t => `<text class="t-num" x="${f1(t.cx)}" y="179" text-anchor="middle">${t.n % 10}</text>`).join('');
+  s += L.map(t => `<text class="t-num" x="${f1(t.cx)}" y="207" text-anchor="middle">${t.n % 10}</text>`).join('');
+  s += `<line class="t-mid" x1="500" y1="162" x2="500" y2="214"/>`;
+  s += `<text class="t-side" x="22" y="16">Patient's right</text><text class="t-side" x="978" y="16" text-anchor="end">Patient's left</text>`;
+  s += gaps.map(g => gapMarkup(g, interactive)).join('');
+  return s + `</svg>`;
+}
+
+// Legacy polygon table replaced below by TOOTH_LAYERS / ARCH_GEOM
+const ARCH_TEETH = [
+  {n:18, x:250, y:304, w:32, h:76}, {n:17, x:275, y:310, w:34, h:78}, {n:16, x:323, y:314, w:46, h:80},
+  {n:15, x:367, y:316, w:32, h:80}, {n:14, x:414, y:318, w:40, h:82}, {n:13, x:474, y:318, w:54, h:86},
+  {n:12, x:541, y:318, w:58, h:88}, {n:11, x:624, y:316, w:84, h:96},
+  {n:21, x:720, y:316, w:84, h:96}, {n:22, x:800, y:318, w:58, h:88}, {n:23, x:870, y:318, w:54, h:86},
+  {n:24, x:930, y:318, w:40, h:82}, {n:25, x:975, y:316, w:32, h:80}, {n:26, x:1022, y:314, w:46, h:80},
+  {n:27, x:1064, y:310, w:34, h:78}, {n:28, x:1092, y:304, w:32, h:76},
+  {n:48, x:272, y:488, w:36, h:76}, {n:47, x:316, y:496, w:42, h:78}, {n:46, x:368, y:502, w:48, h:82},
+  {n:45, x:416, y:508, w:38, h:82}, {n:44, x:470, y:512, w:46, h:84}, {n:43, x:530, y:516, w:52, h:86},
+  {n:42, x:587, y:518, w:50, h:86}, {n:41, x:644, y:520, w:50, h:88},
+  {n:31, x:700, y:520, w:50, h:88}, {n:32, x:756, y:518, w:50, h:86}, {n:33, x:814, y:516, w:52, h:86},
+  {n:34, x:874, y:512, w:46, h:84}, {n:35, x:928, y:508, w:38, h:82}, {n:36, x:973, y:502, w:48, h:82},
+  {n:37, x:1025, y:496, w:42, h:78}, {n:38, x:1070, y:488, w:36, h:76}
+];
+// Gap coordinates in % relative to the 16:9 .arch-stage container [left%, top%] (user-calibrated)
+const ARCH_GAPS_PCT = {
+  '18-17':[22.42,39.75], '17-16':[25.52,39.20], '16-15':[29.58,39.67], '15-14':[32.93,39.29],
+  '14-13':[36.22,38.90], '13-12':[39.89,38.33], '12-11':[44.67,37.85], '11-21':[50.00,38.81],
+  '21-22':[55.24,37.34], '22-23':[59.81,37.48], '23-24':[63.39,37.88], '24-25':[67.65,38.77],
+  '25-26':[70.81,39.15], '26-27':[75.16,38.17], '27-28':[77.97,39.40],
+  '48-47':[21.98,61.36], '47-46':[25.65,65.32], '46-45':[29.25,67.26], '45-44':[33.08,68.12],
+  '44-43':[37.23,69.85], '43-42':[41.55,71.11], '42-41':[45.80,71.31], '41-31':[49.81,71.41],
+  '31-32':[54.20,71.14], '32-33':[58.35,71.11], '33-34':[63.06,70.71], '34-35':[67.01,68.98],
+  '35-36':[70.75,68.46], '36-37':[74.64,65.15], '37-38':[78.21,60.50]
+};
+const r2 = v => Math.round(v * 100) / 100;
+
+function photoGapList(){
+  const U = layoutArch(true, tepe.hide8), L = layoutArch(false, tepe.hide8);
+  const mk = (arr, upper) => arr.slice(0, -1).map((a, i) => {
+    const b = arr[i + 1], key = `${a.n}-${b.n}`;
+    const [left, top] = ARCH_GAPS_PCT[key] || [50, upper ? 42.9 : 66.8];
+    return {key, a:a.n, b:b.n, left, top, upper};
+  }).filter(g => !tepe.missing.has(g.a) && !tepe.missing.has(g.b));
+  return [...mk(U, true), ...mk(L, false)];
+}
+
+function photoGapMarkup(g){
+  const c = TEPE_BY[tepe.gaps[g.key]];
+  const aria = ` tabindex="0" role="button" aria-label="Gap between ${g.a} and ${g.b}: ${c ? `${c.name} ${c.mm} mm` : 'no brush chosen'}"`;
+  const dir = g.upper ? 1 : -1;
+  const brushSVG = c
+    ? `<svg viewBox="-16 -16 32 32" aria-hidden="true"><line x1="0" y1="${-dir * 18}" x2="0" y2="${dir * 6}" stroke="${c.c}" stroke-width="2.6" stroke-linecap="round"/><rect x="-3.8" y="${g.upper ? 4 : -26}" width="7.6" height="22" rx="3.8" fill="${c.c}" stroke="#FFFFFF" stroke-width="1.2" style="filter:drop-shadow(0 0 6px ${c.c})"/></svg>`
+    : `<svg viewBox="-16 -16 32 32" aria-hidden="true"><circle class="dot" cx="0" cy="0" r="8"/></svg>`;
+  return `<div class="gap arch-gap-pin${c ? ' set' : ''}" data-gap="${g.key}" style="left:${g.left}%;top:${g.top}%"${aria}>${brushSVG}</div>`;
+}
+
+// Calibrated 32 isolated transparent tooth crown assets overlaid on id-0e31-0-image.jpg (16:9 container -> % coords)
+// Format: toothN: [left%, top%, baseWidth%, zIndex, scale] in Painter's order 8 -> 1
+const TOOTH_LAYERS = {
+  18:[19.70, 37.63, 3.57, 1, 1.00], 28:[76.92, 37.28, 3.57, 1, 1.00],
+  17:[22.59, 37.32, 3.87, 2, 1.00], 27:[73.64, 37.15, 3.87, 2, 1.00],
+  16:[25.81, 37.20, 4.32, 3, 1.00], 26:[70.36, 36.85, 4.32, 3, 1.00],
+  15:[29.60, 36.15, 4.17, 4, 1.00], 25:[66.43, 36.14, 4.17, 4, 1.00],
+  14:[33.14, 34.48, 4.17, 5, 1.16], 24:[62.10, 33.97, 4.17, 5, 1.16],
+  13:[36.66, 34.31, 4.17, 6, 1.00], 23:[58.98, 34.31, 4.17, 6, 1.00],
+  12:[40.15, 34.66, 4.32, 7, 1.00], 22:[55.25, 34.48, 4.32, 7, 1.00],
+  11:[43.93, 33.82, 5.80, 8, 1.00], 21:[49.87, 33.65, 5.80, 8, 1.00],
+  48:[20.04, 55.98, 4.02, 1, 1.06], 38:[75.93, 55.98, 4.02, 1, 1.10],
+  47:[22.00, 59.14, 4.46, 2, 1.06], 37:[72.93, 58.45, 4.46, 2, 1.06],
+  46:[25.57, 61.04, 4.84, 3, 1.06], 36:[69.48, 61.38, 4.84, 3, 1.06],
+  45:[29.47, 63.26, 4.32, 4, 1.00], 35:[66.38, 63.95, 4.32, 4, 1.00],
+  44:[33.24, 64.22, 4.32, 5, 1.00], 34:[62.44, 64.05, 4.32, 5, 1.04],
+  43:[37.18, 62.42, 4.32, 6, 1.06], 33:[58.30, 62.57, 4.32, 6, 1.04],
+  42:[41.39, 63.52, 4.32, 7, 1.10], 32:[54.20, 64.25, 4.32, 7, 1.00],
+  41:[45.61, 63.89, 4.32, 8, 1.00], 31:[49.88, 64.19, 4.32, 8, 1.00]
+};
+
+// Anatomical hit regions matching the 32 calibrated tooth layers for Remove-teeth clicking (1344x756)
+const ARCH_GEOM = {
+  // Upper Right (18..11)
+  18:{u:1, xl:265, xr:313, yOcc:340, yPapL:288, yCej:284, yPapR:288},
+  17:{u:1, xl:304, xr:356, yOcc:342, yPapL:286, yCej:282, yPapR:286},
+  16:{u:1, xl:347, xr:405, yOcc:347, yPapL:285, yCej:281, yPapR:285},
+  15:{u:1, xl:398, xr:454, yOcc:351, yPapL:277, yCej:273, yPapR:277},
+  14:{u:1, xl:445, xr:510, yOcc:352, yPapL:265, yCej:261, yPapR:265},
+  13:{u:1, xl:493, xr:549, yOcc:353, yPapL:263, yCej:259, yPapR:263},
+  12:{u:1, xl:540, xr:598, yOcc:347, yPapL:266, yCej:262, yPapR:266},
+  11:{u:1, xl:590, xr:668, yOcc:352, yPapL:260, yCej:256, yPapR:260},
+  // Upper Left (21..28)
+  21:{u:1, xl:670, xr:748, yOcc:351, yPapL:258, yCej:254, yPapR:258},
+  22:{u:1, xl:743, xr:801, yOcc:346, yPapL:265, yCej:261, yPapR:265},
+  23:{u:1, xl:793, xr:849, yOcc:353, yPapL:263, yCej:259, yPapR:263},
+  24:{u:1, xl:835, xr:900, yOcc:348, yPapL:261, yCej:257, yPapR:261},
+  25:{u:1, xl:893, xr:949, yOcc:351, yPapL:277, yCej:273, yPapR:277},
+  26:{u:1, xl:946, xr:1004, yOcc:344, yPapL:283, yCej:279, yPapR:283},
+  27:{u:1, xl:990, xr:1042, yOcc:341, yPapL:285, yCej:281, yPapR:285},
+  28:{u:1, xl:1034, xr:1082, yOcc:337, yPapL:286, yCej:282, yPapR:286},
+  // Lower Right (48..41)
+  48:{u:0, xl:269, xr:327, yOcc:423, yPapL:474, yCej:478, yPapR:474},
+  47:{u:0, xl:296, xr:359, yOcc:447, yPapL:507, yCej:511, yPapR:507},
+  46:{u:0, xl:344, xr:413, yOcc:461, yPapL:528, yCej:532, yPapR:528},
+  45:{u:0, xl:396, xr:454, yOcc:478, yPapL:546, yCej:550, yPapR:546},
+  44:{u:0, xl:447, xr:505, yOcc:486, yPapL:564, yCej:568, yPapR:564},
+  43:{u:0, xl:500, xr:561, yOcc:472, yPapL:582, yCej:586, yPapR:582},
+  42:{u:0, xl:556, xr:620, yOcc:480, yPapL:582, yCej:586, yPapR:582},
+  41:{u:0, xl:613, xr:671, yOcc:483, yPapL:580, yCej:584, yPapR:580},
+  // Lower Left (31..38)
+  31:{u:0, xl:670, xr:728, yOcc:485, yPapL:581, yCej:585, yPapR:581},
+  32:{u:0, xl:728, xr:787, yOcc:486, yPapL:579, yCej:583, yPapR:579},
+  33:{u:0, xl:784, xr:844, yOcc:473, yPapL:585, yCej:589, yPapR:585},
+  34:{u:0, xl:839, xr:900, yOcc:484, yPapL:566, yCej:570, yPapR:566},
+  35:{u:0, xl:892, xr:950, yOcc:483, yPapL:551, yCej:555, yPapR:551},
+  36:{u:0, xl:934, xr:1003, yOcc:464, yPapL:531, yCej:535, yPapR:531},
+  37:{u:0, xl:980, xr:1044, yOcc:442, yPapL:501, yCej:505, yPapR:501},
+  38:{u:0, xl:1020, xr:1080, yOcc:423, yPapL:476, yCej:480, yPapR:476}
+};
+const UPPER_SEQ = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
+const LOWER_SEQ = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+const TOOTH_PAINTER_ORDER = [18,28,48,38,17,27,47,37,16,26,46,36,15,25,45,35,14,24,44,34,13,23,43,33,12,22,42,32,11,21,41,31];
+
+function toothHitPath(n){
+  const g = ARCH_GEOM[n]; if (!g) return '';
+  const cx = (g.xl + g.xr) / 2, dir = g.u ? 1 : -1;
+  const occY = g.yOcc + (g.u ? 2 : -2);
+  return `M${f1(g.xl)},${f1(g.yPapL)} Q${f1(cx)},${f1(g.yCej - 2 * dir)} ${f1(g.xr)},${f1(g.yPapR)} `
+       + `C${f1(g.xr)},${f1((g.yPapR + occY) / 2)} ${f1(g.xr)},${f1(occY + 6 * dir)} ${f1(g.xr - 2)},${f1(occY)} `
+       + `Q${f1(cx)},${f1(occY + 4 * dir)} ${f1(g.xl + 2)},${f1(occY)} `
+       + `C${f1(g.xl)},${f1(occY + 6 * dir)} ${f1(g.xl)},${f1((g.yPapL + occY) / 2)} ${f1(g.xl)},${f1(g.yPapL)} Z`;
+}
+
+function effectiveMissingTeeth(){
+  const s = new Set(tepe.missing);
+  if (tepe.hide8) [18, 28, 48, 38].forEach(n => s.add(n));
+  return s;
+}
+
+function archToothLayersMarkup(miss){
+  return TOOTH_PAINTER_ORDER.map(n => {
+    const [left, top, width, z, scale = 1] = TOOTH_LAYERS[n];
+    const gone = miss.has(n);
+    const wPct = r2(width * scale);
+    return `<img class="arch-tooth-layer${gone ? ' gone' : ''}" data-tooth="${n}" src="assets/teeth/t${n}.png" alt="" draggable="false" style="left:${left}%;top:${top}%;width:${wPct}%;z-index:${z}">`;
+  }).join('');
+}
+
+function archPrintOverlaySVG(){
+  const gaps = photoGapList();
+  const miss = effectiveMissingTeeth();
+  const baseSrc = tepe.hide8 ? 'assets/arch-edentulous-no8-print.jpg' : 'assets/arch-edentulous-print.jpg';
+  let s = `<div class="arch-stage" style="background:#ffffff"><img class="arch-img" src="${baseSrc}" alt="Anatomical 32-tooth upper and lower dental arch">`;
+  s += archToothLayersMarkup(miss);
+  // Draw painted brushes with crisp dark outline for readability on white paper using exact % pins
+  gaps.forEach(g => {
+    const c = TEPE_BY[tepe.gaps[g.key]];
+    if (!c) return;
+    const dir = g.upper ? 1 : -1;
+    s += `<div class="gap arch-gap-pin set" style="left:${g.left}%;top:${g.top}%"><svg viewBox="-16 -16 32 32" aria-hidden="true">`
+       + `<line x1="0" y1="${-dir * 18}" x2="0" y2="${dir * 6}" stroke="${c.c}" stroke-width="2.8" stroke-linecap="round"/>`
+       + `<rect x="-4" y="${g.upper ? 4 : -26}" width="8" height="22" rx="4" fill="${c.c}" stroke="#14304d" stroke-width="1.3"/>`
+       + `</svg></div>`;
+  });
+  return s + `</div>`;
+}
+
+function archPhotoOverlaySVG(){
+  const gaps = photoGapList();
+  const miss = effectiveMissingTeeth();
+  const baseSrc = tepe.hide8 ? 'assets/arch-edentulous-no8.jpg' : 'assets/arch-edentulous.jpg';
+  const hitTeeth = [...UPPER_SEQ, ...LOWER_SEQ].filter(n => !(tepe.hide8 && n % 10 === 8));
+  let s = `<div class="arch-stage"><img class="arch-img" src="${baseSrc}" alt="Anatomical 32-tooth upper and lower dental arch" draggable="false">`;
+  s += archToothLayersMarkup(miss);
+  s += `<svg class="arch-svg" viewBox="0 0 1344 756" role="group" aria-label="Interactive interdental brush gap map. Patient's right is on the left.">`;
+  s += hitTeeth.map(n => `<path class="arch-tooth-hit tt${miss.has(n) ? ' gone' : ''}" data-n="${n}" d="${toothHitPath(n)}"><title>Tooth ${n}${miss.has(n) ? ' (removed — tap or drag to restore)' : ''}</title></path>`).join('');
+  s += `</svg><div class="gap-pin-layer" id="gapPinLayer">`;
+  s += gaps.map(g => photoGapMarkup(g)).join('');
+  return s + `</div></div>`;
+}
+
+const mapHolder = $('#mapHolder'), picker = $('#picker'), mapCard = $('#mapCard');
+let pickKey = null, pickEl = null, gapIndex = {};
+function renderMap(){
+  mapHolder.innerHTML = archPhotoOverlaySVG();
+  gapIndex = Object.fromEntries(photoGapList().map(g => [g.key, g]));
+  updateBrushList();
+}
+function updateBrushList(){
+  const counts = {}; Object.values(tepe.gaps).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
+  const used = TEPE.filter(t => counts[t.id]);
+  $('#brushList').innerHTML = used.length
+    ? used.map(t => `<li><span class="sw" style="background:${t.c}"></span><span>${t.name} <small>${t.mm} mm</small></span><b>${counts[t.id]} gap${counts[t.id] > 1 ? 's' : ''}</b></li>`).join('')
+    : `<li class="empty">No sizes chosen yet. Tap a gap on the map to start.</li>`;
+  const sum = $('#summary');
+  if (sum){
+    sum.value = summaryText(calcScore());
+    sum.rows = Math.max(2, sum.value.split('\n').length + 1);
+  }
+}
+$('#sizeList').innerHTML = TEPE.map(t => `<li><button type="button" class="size-btn" data-brush="${t.id}" aria-pressed="false"><span class="sw" style="background:${t.c}"></span><span>${t.name} <small>${t.mm} mm</small></span><span class="iso">ISO ${t.iso}</span></button></li>`).join('');
+$('#brushBar').innerHTML = `<span class="bb-label">Paint</span>`
+  + TEPE.map(t => `<button type="button" class="bb" data-brush="${t.id}" aria-pressed="false" aria-label="Paint with ${t.name} ${t.mm} mm" title="${t.name} ${t.mm} mm"><span class="sw" style="background:${t.c}"></span>${t.mm}</button>`).join('')
+  + `<button type="button" class="bb bb-erase" data-brush="erase" aria-pressed="false">Erase</button>`;
+
+function syncModes(){
+  $$('[data-brush]').forEach(b => b.setAttribute('aria-pressed', b.dataset.brush === tepe.brush));
+  $('#removeTeeth').setAttribute('aria-pressed', tepe.removing);
+  mapCard.classList.toggle('painting', !!tepe.brush);
+  mapCard.classList.toggle('removing', tepe.removing);
+  const hint = $('#modeHint'), c = TEPE_BY[tepe.brush];
+  hint.classList.toggle('active', !!(tepe.brush || tepe.removing));
+  hint.textContent = tepe.removing ? 'Remove/add teeth: click or drag across teeth to remove or restore them.'
+    : tepe.brush === 'erase' ? 'Erasing: click or drag across gaps to clear them.'
+    : c ? `Painting ${c.name} (${c.mm} mm · ISO ${c.iso}): click or drag across gaps.`
+    : 'Tap a gap to choose its interdental brush size, or pick a colour above to paint across gaps.';
+}
+function setBrush(id){ tepe.brush = tepe.brush === id ? null : id; tepe.removing = false; closePicker(); syncModes(); }
+$$('[data-brush]').forEach(b => b.addEventListener('click', () => setBrush(b.dataset.brush)));
+$('#removeTeeth').addEventListener('click', () => { tepe.removing = !tepe.removing; tepe.brush = null; closePicker(); syncModes(); });
+
+function syncGapPins(){
+  const layer = $('#gapPinLayer', mapHolder);
+  const gaps = photoGapList();
+  gapIndex = Object.fromEntries(gaps.map(g => [g.key, g]));
+  if (layer) layer.innerHTML = gaps.map(g => photoGapMarkup(g)).join('');
+  updateBrushList();
+}
+function setToothMissing(n, makeMissing){
+  if (tepe.missing.has(n) === makeMissing) return;
+  if (makeMissing){
+    tepe.missing.add(n);
+    Object.keys(tepe.gaps).forEach(k => { if (k.split('-').map(Number).includes(n)) delete tepe.gaps[k]; });
+  } else {
+    tepe.missing.delete(n);
+  }
+  const layerEl = $(`.arch-tooth-layer[data-tooth="${n}"]`, mapHolder);
+  const hitEl = $(`.arch-tooth-hit[data-n="${n}"]`, mapHolder);
+  if (layerEl) layerEl.classList.toggle('gone', makeMissing);
+  if (hitEl){
+    hitEl.classList.toggle('gone', makeMissing);
+    const t = $('title', hitEl);
+    if (t) t.textContent = `Tooth ${n}${makeMissing ? ' (removed — tap or drag to restore)' : ''}`;
+  }
+  syncGapPins();
+}
+function setGap(key, v){
+  if ((tepe.gaps[key] || null) === v) return;
+  if (v) tepe.gaps[key] = v; else delete tepe.gaps[key];
+  const el = $(`.gap[data-gap="${key}"]`, mapHolder), g = gapIndex[key];
+  if (el && g) el.outerHTML = photoGapMarkup(g);
+  updateBrushList();
+}
+let painting = false, toothDragMode = null;
+function paintAt(e){
+  const hit = document.elementFromPoint(e.clientX, e.clientY);
+  const g = hit && hit.closest && hit.closest('.gap');
+  if (g && mapHolder.contains(g)) setGap(g.dataset.gap, tepe.brush === 'erase' ? null : tepe.brush);
+}
+function skimToothAt(e){
+  if (toothDragMode === null) return;
+  const hit = document.elementFromPoint(e.clientX, e.clientY);
+  const t = hit && hit.closest && hit.closest('.tt');
+  if (t && mapHolder.contains(t)) setToothMissing(+t.dataset.n, toothDragMode);
+}
+mapHolder.addEventListener('pointerdown', e => {
+  if (tepe.removing && e.button <= 0){
+    const t = e.target.closest('.tt'); if (!t) return;
+    e.preventDefault();
+    const n = +t.dataset.n;
+    toothDragMode = !tepe.missing.has(n);
+    setToothMissing(n, toothDragMode);
+    return;
+  }
+  if (!tepe.brush || e.button > 0) return;
+  painting = true; e.preventDefault(); paintAt(e);
+});
+window.addEventListener('pointermove', e => {
+  if (toothDragMode !== null){ skimToothAt(e); return; }
+  if (painting) paintAt(e);
+});
+['pointerup','pointercancel'].forEach(ev => window.addEventListener(ev, () => { painting = false; toothDragMode = null; }));
+$('#pickerGrid').innerHTML = TEPE.map(t => `<button type="button" data-size="${t.id}" aria-pressed="false"><span class="sw" style="background:${t.c}"></span>${t.name}<small>${t.mm} mm</small></button>`).join('');
+$('#instrList').innerHTML = INSTR.map(([txt, on], i) => `<label><input type="checkbox" id="instr-${i}"${on ? ' checked' : ''}><span>${esc(txt)}</span></label>`).join('');
+
+function openPicker(el){
+  closePicker();
+  pickKey = el.dataset.gap; pickEl = el; el.classList.add('open');
+  const [a, b] = pickKey.split('-');
+  $('#pickerTitle').textContent = `Gap ${a} | ${b}`;
+  $$('#picker [data-size]').forEach(btn => btn.setAttribute('aria-pressed', (tepe.gaps[pickKey] || '') === btn.dataset.size && btn.dataset.size !== ''));
+  picker.hidden = false;
+  const cr = mapCard.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const pw = picker.offsetWidth, ph = picker.offsetHeight;
+  let left = r.left - cr.left + r.width / 2 - pw / 2;
+  left = Math.max(8, Math.min(left, cr.width - pw - 8));
+  const upper = +a < 30;
+  let top = upper ? r.bottom - cr.top + 8 : r.top - cr.top - ph - 8;
+  top = Math.max(8, top);
+  picker.style.left = left + 'px'; picker.style.top = top + 'px';
+  (picker.querySelector('[aria-pressed="true"]') || picker.querySelector('[data-size]')).focus({preventScroll:true});
+}
+function closePicker(restore){
+  if (picker.hidden) return;
+  picker.hidden = true;
+  if (pickEl){ pickEl.classList.remove('open'); if (restore) pickEl.focus({preventScroll:true}); }
+  pickKey = null; pickEl = null;
+}
+mapHolder.addEventListener('click', e => { if (tepe.brush || tepe.removing) return; const g = e.target.closest('.gap'); if (g) openPicker(g); });
+mapHolder.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return; const g = e.target.closest('.gap'); if (!g) return;
+  e.preventDefault();
+  if (tepe.brush){ const key = g.dataset.gap; setGap(key, tepe.brush === 'erase' ? null : tepe.brush); const el = $(`.gap[data-gap="${key}"]`); if (el) el.focus(); }
+  else openPicker(g);
+});
+picker.addEventListener('click', e => {
+  const btn = e.target.closest('[data-size]'); if (!btn || !pickKey) return;
+  const key = pickKey, v = btn.dataset.size;
+  if (v) tepe.gaps[key] = v; else delete tepe.gaps[key];
+  closePicker(); renderMap();
+  const el = $(`.gap[data-gap="${key}"]`); if (el) el.focus({preventScroll:true});
+});
+$('#pickerClose').addEventListener('click', () => closePicker(true));
+document.addEventListener('pointerdown', e => { if (!picker.hidden && !picker.contains(e.target) && !e.target.closest('.gap')) closePicker(); });
+$('#mapScroll').addEventListener('scroll', () => closePicker(), {passive:true});
+window.addEventListener('resize', () => closePicker());
+$('#hide8').addEventListener('change', e => {
+  tepe.hide8 = e.target.checked;
+  if (tepe.hide8) Object.keys(tepe.gaps).forEach(k => { if (k.split('-').some(n => +n % 10 === 8)) delete tepe.gaps[k]; });
+  renderMap();
+});
+twoStep($('#resetMap'), () => { tepe.gaps = {}; tepe.missing.clear(); renderMap(); toast('Map cleared'); });
+syncModes();
+
+/* =====================================================================
+   TAB 4 — BSP Staging & Grading Calculator (with % / mm + modifiers)
+   ===================================================================== */
+let lastBsp = { key:'mildmod', label:'Periodontitis (Stage II, Grade B)', color:'#b4630a', stmt:'', mods:[] };
+let bspPlaqueManual = false;
+let latestMpsPct = 0;
+
+function plaqueTierFromMps(mps){
+  if (mps === null || mps <= 30) return 'Good plaque control (≤30%)';
+  if (mps <= 60) return 'Moderate plaque (31–60%)';
+  return 'High plaque (>60%)';
+}
+
+function syncBspPlaqueFromMps(mps){
+  latestMpsPct = mps;
+  const label = mps === null ? 'not assessed' : `${mps}%`;
+  const syncBtn = $('#bspPlaqueSyncBtn');
+  if (!bspPlaqueManual){
+    $('#bspPlaque').value = plaqueTierFromMps(mps);
+    $('#bspPlaqueHint').textContent = `Auto-linked to Modified Plaque Score (${label})`;
+    syncBtn.hidden = true;
+    updateBsp();
+  } else {
+    $('#bspPlaqueHint').textContent = `Manual selection (live MPS: ${label})`;
+    syncBtn.hidden = false;
+  }
+}
+
+function selectedSystemicFactors(){
+  return $$('#bspSysMenu input:checked').map(i => i.value);
+}
+
+function updateSysSummary(){
+  const sel = selectedSystemicFactors();
+  $('#bspSysSummary').textContent = sel.length ? sel.join(', ') : 'None selected (click to select multiple)';
+}
+
+function updateBsp(){
+  const cond = $('#bspCond').value;
+  const complexity = $('#bspComplexity').value;
+  const unit = $('#bspUnit').value;
+  const rawVal = Number($('#bspLoss').value);
+  const age = Number($('#bspAge').value);
+  const smoking = $('#bspSmoking').value;
+  const diabetes = $('#bspDiabetes').value;
+  const alcohol = $('#bspAlcohol').value;
+  const plaque = $('#bspPlaque').value;
+  const sysFactors = selectedSystemicFactors();
+  const extent = $('#bspExtent').value;
+  const status = $('#bspStatus').value;
+
+  const isPerio = cond === 'periodontitis';
+  ['#bspLossBox','#bspAgeBox','#bspComplexityBox','#bspExtentBox','#bspStatusBox'].forEach(sel => {
+    $(sel).classList.toggle('dimmed', !isPerio);
+  });
+
+  const mods = [];
+  if (smoking !== 'Non-smoker') mods.push(smoking);
+  if (diabetes !== 'Normoglycaemic') mods.push(diabetes);
+  if (alcohol !== 'Low / None') mods.push(alcohol);
+  if (plaque !== 'Good plaque control (≤30%)') mods.push(plaque);
+  sysFactors.forEach(f => mods.push(f));
+  const modText = mods.length ? ` Risk factors: ${mods.join('; ')}.` : ' No additional risk modifiers recorded.';
+
+  if (!isPerio){
+    const isGing = cond === 'gingivitis';
+    const label = isGing ? 'Plaque-Induced Gingivitis' : 'Clinical Gingival Health';
+    $('#bspStageVal').textContent = isGing ? 'Gingivitis' : 'Healthy';
+    $('#bspStageVal').style.color = isGing ? '#FCD34D' : '#34D399';
+    $('#bspStageDesc').textContent = isGing ? 'Inflamed gums · 0% bone loss' : 'Intact periodontium · BoP <10%';
+    $('#bspGradeVal').textContent = 'No Bone Loss';
+    $('#bspGradeVal').style.color = '#6EE7B7';
+    $('#bspGradeDesc').textContent = isGing ? 'Reversible with plaque removal' : 'Routine preventive maintenance';
+    $('#bspRatioHint').textContent = 'Staging & grading apply to periodontitis only';
+    const stmt = isGing
+      ? `Plaque-Induced Gingivitis (0% radiographic bone loss; reversible inflammation).${modText}`
+      : `Clinical Gingival Health (0% radiographic bone loss; BoP <10%).${modText}`;
+    $('#bspStmt').textContent = stmt;
+    $$('#bspStageTable .bsp-item').forEach(r => r.classList.remove('hi'));
+    $$('#bspGradeTable .bsp-item').forEach(r => r.classList.remove('hi'));
+    lastBsp = { key: isGing ? 'gingivitis' : 'healthy', label, color: isGing ? '#b4630a' : '#1b7d47', stmt, mods };
+    return;
+  }
+
+  const maxVal = unit === 'pct' ? 100 : 15;
+  if (!Number.isFinite(rawVal) || rawVal < 0 || rawVal > maxVal || !Number.isFinite(age) || age <= 0 || age > 120){
+    $('#bspStageVal').textContent = 'Check input';
+    $('#bspStageDesc').textContent = unit === 'pct' ? 'Enter 0–100% bone loss' : 'Enter 0–15 mm bone loss';
+    $('#bspGradeVal').textContent = 'Check input';
+    $('#bspGradeDesc').textContent = 'Enter age 1–120';
+    $('#bspStmt').textContent = 'Enter valid bone loss and patient age to generate BSP diagnosis.';
+    return;
+  }
+
+  // Approximate mm-to-% equivalent (~14mm average root length) when mm mode is selected
+  const lossPct = unit === 'pct' ? rawVal : Math.min(100, (rawVal / 14) * 100);
+
+  let stIdx = 4, stDesc = '>66% (Beyond mid-third)';
+  if (unit === 'mm'){
+    if (rawVal < 2){ stIdx = 1; stDesc = '<2 mm (Early / Coronal third)'; }
+    else if (rawVal <= 4.5){ stIdx = 2; stDesc = '2–4.5 mm (Coronal third ~15–33%)'; }
+    else if (rawVal <= 9){ stIdx = 3; stDesc = '4.6–9 mm (Mid-third of root)'; }
+    else { stIdx = 4; stDesc = '>9 mm (Beyond mid-third)'; }
+  } else {
+    if (lossPct < 15){ stIdx = 1; stDesc = '<15% (Early / Coronal third)'; }
+    else if (lossPct <= 33){ stIdx = 2; stDesc = '15%–33% (Coronal third)'; }
+    else if (lossPct <= 66){ stIdx = 3; stDesc = 'Mid-third of root (>33%–66%)'; }
+  }
+  if ((complexity === 'furcation' || complexity === 'lost_few') && stIdx < 3){
+    stIdx = 3;
+    stDesc += ' · upgraded by complexity/tooth loss';
+  } else if (complexity === 'lost_many' && stIdx < 4){
+    stIdx = 4;
+    stDesc += ' · upgraded by ≥5 teeth lost / flaring';
+  }
+
+  const stMap = {1:['I','#6EE7B7'], 2:['II','#FCD34D'], 3:['III','#FDBA74'], 4:['IV','#FCA5A5']};
+  const [stCode, stColor] = stMap[stIdx];
+
+  const ratio = lossPct / age;
+  let grCode = 'C', grColor = '#FCA5A5', grDesc = `Ratio ${ratio.toFixed(2)} (>1.0 Rapid)`;
+  if (ratio < 0.5){ grCode = 'A'; grColor = '#6EE7B7'; grDesc = `Ratio ${ratio.toFixed(2)} (<0.5 Slow)`; }
+  else if (ratio <= 1.0){ grCode = 'B'; grColor = '#FCD34D'; grDesc = `Ratio ${ratio.toFixed(2)} (0.5–1.0 Moderate)`; }
+
+  $('#bspRatioHint').textContent = unit === 'pct'
+    ? `${lossPct}% ÷ ${age} yrs = ${ratio.toFixed(2)}`
+    : `~${lossPct.toFixed(0)}% est. ÷ ${age} yrs = ${ratio.toFixed(2)}`;
+  $('#bspStageVal').textContent = `Stage ${stCode}`;
+  $('#bspStageVal').style.color = stColor;
+  $('#bspStageDesc').textContent = stDesc;
+  $('#bspGradeVal').textContent = `Grade ${grCode}`;
+  $('#bspGradeVal').style.color = grColor;
+  $('#bspGradeDesc').textContent = grDesc;
+
+  const stmt = `${extent} Periodontitis; Stage ${stCode}, Grade ${grCode}; ${status}.${modText}`;
+  $('#bspStmt').textContent = stmt;
+
+  $$('#bspStageTable .bsp-item').forEach(r => r.classList.toggle('hi', r.dataset.st === stCode));
+  $$('#bspGradeTable .bsp-item').forEach(r => r.classList.toggle('hi', r.dataset.gr === grCode));
+
+  lastBsp = {
+    key: stIdx >= 3 ? 'severe' : 'mildmod',
+    label: `${extent} Periodontitis (Stage ${stCode}, Grade ${grCode})`,
+    color: stIdx >= 3 ? '#c81e3a' : '#c2410c',
+    stmt,
+    mods
+  };
+}
+
+$('#bspUnit').addEventListener('change', e => {
+  const isPct = e.target.value === 'pct';
+  $('#bspLoss').max = isPct ? 100 : 15;
+  $('#bspLoss').step = isPct ? 1 : 0.5;
+  $('#bspLossRange').max = isPct ? 100 : 15;
+  $('#bspLossRange').step = isPct ? 1 : 0.5;
+  $('#bspLoss').value = isPct ? 25 : 3.5;
+  $('#bspLossRange').value = isPct ? 25 : 3.5;
+  updateBsp();
+});
+$('#bspLoss').addEventListener('input', e => {
+  const max = $('#bspUnit').value === 'pct' ? 100 : 15;
+  $('#bspLossRange').value = Math.max(0, Math.min(max, Number(e.target.value) || 0));
+  updateBsp();
+});
+$('#bspLossRange').addEventListener('input', e => { $('#bspLoss').value = e.target.value; updateBsp(); });
+$('#bspPlaque').addEventListener('change', () => { bspPlaqueManual = true; syncBspPlaqueFromMps(latestMpsPct); updateBsp(); });
+$('#bspPlaqueSyncBtn').addEventListener('click', () => { bspPlaqueManual = false; syncBspPlaqueFromMps(latestMpsPct); });
+['#bspCond','#bspComplexity','#bspAge','#bspSmoking','#bspDiabetes','#bspAlcohol','#bspExtent','#bspStatus'].forEach(sel => $(sel).addEventListener('change', updateBsp));
+$('#bspAge').addEventListener('input', e => {
+  $('#bspAgeRange').value = Math.max(1, Math.min(100, Number(e.target.value) || 50));
+  updateBsp();
+});
+$('#bspAgeRange').addEventListener('input', e => { $('#bspAge').value = e.target.value; updateBsp(); });
+
+const sysBtn = $('#bspSysBtn'), sysMenu = $('#bspSysMenu');
+sysBtn.addEventListener('click', () => {
+  const open = !sysMenu.hidden;
+  sysMenu.hidden = open;
+  sysBtn.setAttribute('aria-expanded', !open);
+});
+sysMenu.addEventListener('change', () => { updateSysSummary(); updateBsp(); });
+document.addEventListener('pointerdown', e => {
+  if (!sysMenu.hidden && !$('#bspSysDd').contains(e.target)){
+    sysMenu.hidden = true;
+    sysBtn.setAttribute('aria-expanded', 'false');
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !sysMenu.hidden){
+    sysMenu.hidden = true;
+    sysBtn.setAttribute('aria-expanded', 'false');
+    sysBtn.focus();
+  }
+});
+$$('.bsp-case').forEach(btn => btn.addEventListener('click', () => {
+  const cond = btn.dataset.cond || 'periodontitis';
+  $('#bspCond').value = cond;
+  $('#bspComplexity').value = 'none';
+  if (cond === 'periodontitis'){
+    $('#bspUnit').value = 'pct';
+    $('#bspLoss').max = 100; $('#bspLossRange').max = 100;
+    $('#bspLoss').value = btn.dataset.loss;
+    $('#bspLossRange').value = btn.dataset.loss;
+    $('#bspAge').value = btn.dataset.age;
+    $('#bspAgeRange').value = Math.min(100, Number(btn.dataset.age) || 50);
+    if (btn.dataset.extent) $('#bspExtent').value = btn.dataset.extent;
+  }
+  updateBsp();
+}));
+$('#copyBspBtn').addEventListener('click', () => copyText($('#bspStmt').textContent));
+
+/* =====================================================================
+   Print handout (light A4 paper layout)
+   ===================================================================== */
+const overlay = $('#printOverlay');
+let framed = false; try { framed = window.self !== window.top; } catch (e) { framed = true; }
+const PLAQUE_MSG = {ok:'Great work. Keep doing what you are doing.', warn:'Some plaque was left behind. Focus on the areas marked in gold.', bad:'Plaque is building up. A little more time with your brush and interdental brushes will help.', none:'Not assessed.'};
+const BLEED_MSG = {ok:'Your gums are calm and healthy.', warn:'Your gums bleed in a few places. Daily cleaning between your teeth will help them settle.', bad:'Your gums bleed in places, a sign of inflammation. Daily cleaning between your teeth helps them heal.', none:'Not assessed.'};
+
+const DIAG_INFO = {
+  healthy: {
+    badge:'Clinical Gingival Health', color:'#1b7d47',
+    rad:'rad-healthy.jpg', anat:'stage1-anat.jpg',
+    what:'Your gums are healthy with minimal plaque inflammation, and your bitewing X-ray confirms normal supporting bone levels around the tooth roots.',
+    aim:'The aim is to maintain this stability through daily toothbrushing and cleaning between the teeth so gingivitis and deeper gum disease do not start.',
+    why:'Healthy gums form a snug seal that protects the underlying jawbone from plaque bacteria, keeping teeth firm for life.',
+    bullets:['Brush twice daily for 2 minutes with fluoride toothpaste (spit, do not rinse)','Clean between every tooth daily with your mapped interdental brushes','Attend routine check-ups and hygiene visits to catch any early changes']
+  },
+  gingivitis: {
+    badge:'Gingivitis (Reversible)', color:'#b4630a',
+    rad:'rad-healthy.jpg', anat:'stage2-anat.jpg',
+    what:'Gingivitis is early-stage gum disease where plaque bacteria build up along the gumline, making the gums red, swollen, and prone to bleeding — while the underlying bone remains 100% intact.',
+    aim:'Because no bone has been lost, gingivitis is completely reversible. Thorough daily home cleaning and professional tartar removal aim to restore calm, non-bleeding gums.',
+    why:'If plaque stays undisturbed long-term, surface gum inflammation can progress in susceptible people into periodontitis, permanently damaging the bone anchoring the teeth.',
+    bullets:['Gums may bleed at first as you clean better — this settles within 1–2 weeks','Use the right sized interdental brushes daily (never force them)','Consistent plaque control prevents progression into periodontitis']
+  },
+  mildmod: {
+    badge:'Periodontitis (Mild to Moderate)', color:'#c2410c',
+    rad:'rad-mild-mod.jpg', anat:'stage3-anat.jpg',
+    what:'Periodontitis (gum disease) happens when persistent plaque and tartar below the gumline trigger deeper inflammation, gradually breaking down the ligaments and jawbone supporting the teeth.',
+    aim:'While lost bone cannot naturally grow back, professional deep cleaning below the gumline and meticulous daily home care aim to stop progression and stabilise the gums.',
+    why:'Halting further bone loss now protects the remaining tooth support and prevents deeper pockets, gum recession, abscesses, and future tooth loosening or tooth loss.',
+    bullets:['Aim: stabilise gum health and keep pockets shallow & non-bleeding','Clean between every tooth daily and manage risk factors (smoking, blood sugar)','Regular periodontal maintenance prevents the disease from becoming active again']
+  },
+  severe: {
+    badge:'Severe Periodontitis', color:'#c81e3a',
+    rad:'rad-severe.jpg', anat:'stage4-anat.jpg',
+    what:'Severe periodontitis means long-standing inflammation below the gumline has caused significant loss of the jawbone and ligaments that anchor the teeth in place.',
+    aim:'Lost bone support does not grow back, so specialist-guided cleaning and daily plaque removal focus on halting any further breakdown and stabilising the remaining teeth.',
+    why:'Preventing further bone loss is vital to avoid worsening tooth mobility, drifting gaps, gum infections/abscesses, and eventual tooth loss.',
+    bullets:['Stabilisation saves natural teeth and protects remaining bone height','Daily interdental brushing removes bacteria from deep, hard-to-reach margins','Controlling smoking, diabetes, and attending maintenance visits markedly improves outcomes']
+  }
+};
+
+function buildPaper(){
+  const o = {chart:$('#po-chart').checked, tepe:$('#po-tepe').checked, gums:$('#po-gums').checked};
+  const diagChoice = $('#poDiag').value;
+  const date = new Date().toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'});
+  const c = calcScore();
+  const addons = $$('#clinAddons input:not(#includeBrushesInNote):checked').map(i => i.value);
+  const reviewNote = addons.find(a => a.startsWith('Review in ')) || '';
+  const counts = {}; Object.values(tepe.gaps).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
+  const used = TEPE.filter(t => counts[t.id]);
+
+  let h = `<header class="ho-head"><div class="ho-brand">${LOGO}<div><p class="ho-kicker">Personalised Oral Hygiene Guide</p><h1>Your Gum Health Summary</h1></div></div><p class="ho-date">${date}${reviewNote ? ` · <strong>${esc(reviewNote)}</strong>` : ' · Seen by: ______________'}</p></header>`;
+
+  const introParts = ['<strong>Tailored to your visit today:</strong>'];
+  if (o.chart && c.pMax){
+    const bothOk = (c.mps ?? 100) < 20 && (c.mbs ?? 100) < 20;
+    introParts.push(bothOk
+      ? `Your plaque (${fmtPct(c.mps)}) and bleeding (${fmtPct(c.mbs)}) scores are both on target (&lt;20%) — great home care.`
+      : `Your plaque score is ${fmtPct(c.mps)} and your bleeding score is ${fmtPct(c.mbs)} (goal &lt;20% for calm, healthy gums).`);
+  }
+  if (o.tepe){
+    introParts.push(used.length
+      ? `We have mapped ${used.map(t => `${t.name.toLowerCase()} (${t.mm} mm)`).join(', ')} interdental brush${used.length > 1 ? 'es' : ''} for your spaces below.`
+      : 'Use the mouth map below to guide your daily brushing and between-teeth cleaning.');
+  }
+  if (o.chart || o.tepe || o.gums){
+    h += `<div class="ho-intro">${introParts.join(' ')}</div>`;
+  }
+
+  if (o.chart){
+    const pb = scoreBand(c.mps), bb = scoreBand(c.mbs);
+    h += `<section class="ho-sec"><h2>Your plaque &amp; bleeding scores</h2>
+      <div class="ho-scores">
+        <div class="ho-score" data-band="${pb[0]}"><div class="ho-score-top"><p class="ho-lab">Plaque score</p><p class="ho-big">${fmtPct(c.mps)}</p></div><p>${PLAQUE_MSG[pb[0]]}</p><p class="ho-goal">Goal: &lt;20% · ${c.pTot}/${c.pMax} sites</p></div>
+        <div class="ho-score" data-band="${bb[0]}"><div class="ho-score-top"><p class="ho-lab">Bleeding score</p><p class="ho-big">${fmtPct(c.mbs)}</p></div><p>${BLEED_MSG[bb[0]]}</p><p class="ho-goal">Goal: &lt;20% · ${c.b}/${c.bMax} sites</p></div>
+      </div>
+      ${addons.length ? `<div class="ho-note"><strong>Visit summary notes:</strong> ${esc(addons.join(' · '))}</div>` : ''}
+    </section>`;
+  }
+  if (o.tepe){
+    const instr = INSTR.filter((_, i) => $('#instr-' + i).checked).map(x => x[0]);
+    h += `<section class="ho-sec"><h2>Your interdental brush map</h2>
+      <div class="ho-plate ho-plate-white ho-plate-arch">${archPrintOverlaySVG()}</div>
+      <div class="ho-two">
+        <div><h3>Your brush sizes</h3>${used.length ? `<ul class="ho-brushes">${used.map(t => `<li><i class="k" style="background:${t.c};width:10px;height:10px"></i>${t.name} (${t.mm} mm) · ${counts[t.id]} gap${counts[t.id] > 1 ? 's' : ''}</li>`).join('')}</ul>` : '<p>Ask your hygienist which colour fits each space.</p>'}</div>
+        <div><h3>Daily cleaning instructions</h3>${instr.length ? `<ul class="ho-list">${instr.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '<p>Ask your hygienist to demonstrate.</p>'}</div>
+      </div>
+    </section>`;
+  }
+  if (o.gums){
+    if (diagChoice === 'all'){
+      h += `<section class="ho-sec"><h2>Understanding gum disease &amp; bone levels</h2><div class="ho-four">
+        ${[
+          ['rad-healthy.jpg','stage1-anat.jpg','1. Healthy','#1b7d47'],
+          ['rad-healthy.jpg','stage2-anat.jpg','2. Gingivitis','#b4630a'],
+          ['rad-mild-mod.jpg','stage3-anat.jpg','3. Mild–Mod Perio','#c2410c'],
+          ['rad-severe.jpg','stage4-anat.jpg','4. Severe Perio','#c81e3a']
+        ].map(([rad, anat, t, col]) => `<div>
+          <div class="ho-plate" style="background:#050911;margin-bottom:3px"><img src="assets/${rad}" alt="${t} example bitewing X-ray" style="display:block;width:100%;height:auto"></div>
+          <div class="ho-plate" style="background:#091220;max-width:74px;margin:0 auto"><img src="assets/${anat}" alt="${t} illustrative diagram" style="display:block;width:100%;height:auto"></div>
+          <p class="ho-cap" style="color:${col}">${t}</p>
+        </div>`).join('')}
+        </div><p style="margin-top:5px">Gingivitis is reversible with good daily cleaning. Periodontitis causes permanent loss of supporting bone, but treatment and daily interdental care can stop progression.</p></section>`;
+    } else {
+      const isAuto = diagChoice === 'auto';
+      const key = isAuto ? lastBsp.key : diagChoice;
+      const d = DIAG_INFO[key] || DIAG_INFO.mildmod;
+      const titleLabel = isAuto ? lastBsp.label : d.badge;
+      const badgeColor = isAuto ? lastBsp.color : d.color;
+      const modNote = (isAuto && lastBsp.mods.length) ? `<p style="margin-top:4px;font-size:10px;color:#5d7490"><strong>Recorded factors to manage:</strong> ${esc(lastBsp.mods.join(' · '))}</p>` : '';
+      h += `<section class="ho-sec">
+        <h2>Your gum health &amp; X-ray explanation</h2>
+        <div class="ho-diag-card">
+          <div class="ho-diag-head">
+            <h3 style="margin:0;font-size:12px">${esc(titleLabel)}</h3>
+            <span class="ho-diag-badge" style="background:${badgeColor}">${esc(d.badge)}</span>
+          </div>
+          <div class="ho-diag-body">
+            <div class="ho-rad-box">
+              <figure>
+                <div class="ho-plate"><img src="assets/${d.rad}" alt="${esc(d.badge)} example bitewing X-ray" style="display:block;width:100%;height:auto"></div>
+                <figcaption class="ho-figcap">Example bitewing X-ray (illustrative only)</figcaption>
+              </figure>
+            </div>
+            <div class="ho-tooth-sm">
+              <figure>
+                <div class="ho-plate"><img src="assets/${d.anat}" alt="${esc(d.badge)} illustrative cross-section" style="display:block;width:100%;height:auto"></div>
+                <figcaption class="ho-figcap">Illustrative cross-section</figcaption>
+              </figure>
+            </div>
+            <div class="ho-diag-explain">
+              <p><strong>What it is:</strong> ${esc(d.what)}</p>
+              <p><strong>Our aim:</strong> ${esc(d.aim)}</p>
+              <p><strong>Why this matters:</strong> ${esc(d.why)}</p>
+              <ul class="ho-diag-bullets">${d.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+              ${modNote}
+            </div>
+          </div>
+          <div class="ho-qr-strip">
+            <div class="ho-qr-item">
+              <div class="ho-qr-box">${QR_BSP}</div>
+              <div class="ho-qr-meta"><strong>Scan · BSP Patient Guides</strong><span>bsperio.org.uk/patients</span></div>
+            </div>
+            <div class="ho-qr-item">
+              <div class="ho-qr-box">${QR_NHS}</div>
+              <div class="ho-qr-meta"><strong>Scan · NHS Gum Disease Guide</strong><span>nhs.uk/conditions/gum-disease</span></div>
+            </div>
+          </div>
+        </div>
+      </section>`;
+    }
+  }
+  if (!o.chart && !o.tepe && !o.gums) h += `<p style="padding:24px 0;color:#5d7490">Choose at least one section to include.</p>`;
+  h += `<p class="ho-foot">These are generalised illustrative images and diagrams — not patient-specific X-rays or clinical photos — shown solely to represent the current gum health status. No personal data is stored by this tool.</p>`;
+  $('#paper').innerHTML = h;
+}
+const QR_BSP = '<svg viewBox="-4 -4 37 37" shape-rendering="crispEdges" aria-hidden="true"><rect x="-4" y="-4" width="37" height="37" fill="#fff"/><path fill="#0e2a47" d="M0,0h7v1h-7zM8,0h1v1h-1zM15,0h2v1h-2zM18,0h3v1h-3zM22,0h7v1h-7zM0,1h1v1h-1zM6,1h1v1h-1zM8,1h3v1h-3zM12,1h1v1h-1zM14,1h2v1h-2zM18,1h1v1h-1zM20,1h1v1h-1zM22,1h1v1h-1zM28,1h1v1h-1zM0,2h1v1h-1zM2,2h3v1h-3zM6,2h1v1h-1zM9,2h2v1h-2zM12,2h4v1h-4zM18,2h1v1h-1zM22,2h1v1h-1zM24,2h3v1h-3zM28,2h1v1h-1zM0,3h1v1h-1zM2,3h3v1h-3zM6,3h1v1h-1zM8,3h4v1h-4zM17,3h2v1h-2zM20,3h1v1h-1zM22,3h1v1h-1zM24,3h3v1h-3zM28,3h1v1h-1zM0,4h1v1h-1zM2,4h3v1h-3zM6,4h1v1h-1zM10,4h1v1h-1zM12,4h2v1h-2zM19,4h1v1h-1zM22,4h1v1h-1zM24,4h3v1h-3zM28,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM10,5h1v1h-1zM14,5h1v1h-1zM17,5h4v1h-4zM22,5h1v1h-1zM28,5h1v1h-1zM0,6h7v1h-7zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h1v1h-1zM20,6h1v1h-1zM22,6h7v1h-7zM8,7h1v1h-1zM10,7h1v1h-1zM13,7h3v1h-3zM17,7h1v1h-1zM19,7h1v1h-1zM0,8h1v1h-1zM2,8h2v1h-2zM5,8h3v1h-3zM9,8h1v1h-1zM11,8h4v1h-4zM17,8h2v1h-2zM22,8h1v1h-1zM25,8h1v1h-1zM27,8h2v1h-2zM0,9h2v1h-2zM5,9h1v1h-1zM8,9h1v1h-1zM11,9h1v1h-1zM16,9h1v1h-1zM19,9h6v1h-6zM28,9h1v1h-1zM0,10h2v1h-2zM3,10h2v1h-2zM6,10h1v1h-1zM10,10h2v1h-2zM14,10h1v1h-1zM17,10h2v1h-2zM20,10h1v1h-1zM23,10h2v1h-2zM26,10h2v1h-2zM0,11h1v1h-1zM3,11h2v1h-2zM7,11h1v1h-1zM10,11h1v1h-1zM13,11h2v1h-2zM18,11h1v1h-1zM20,11h1v1h-1zM23,11h2v1h-2zM28,11h1v1h-1zM0,12h2v1h-2zM3,12h1v1h-1zM6,12h4v1h-4zM12,12h1v1h-1zM15,12h3v1h-3zM19,12h1v1h-1zM25,12h2v1h-2zM1,13h1v1h-1zM3,13h1v1h-1zM5,13h1v1h-1zM9,13h1v1h-1zM13,13h1v1h-1zM15,13h2v1h-2zM19,13h5v1h-5zM26,13h3v1h-3zM0,14h1v1h-1zM2,14h2v1h-2zM6,14h1v1h-1zM8,14h2v1h-2zM14,14h1v1h-1zM16,14h2v1h-2zM19,14h2v1h-2zM22,14h3v1h-3zM26,14h3v1h-3zM1,15h1v1h-1zM3,15h2v1h-2zM7,15h2v1h-2zM10,15h4v1h-4zM16,15h1v1h-1zM19,15h2v1h-2zM22,15h3v1h-3zM27,15h1v1h-1zM0,16h2v1h-2zM4,16h6v1h-6zM11,16h2v1h-2zM15,16h1v1h-1zM19,16h3v1h-3zM24,16h2v1h-2zM27,16h1v1h-1zM1,17h2v1h-2zM5,17h1v1h-1zM7,17h1v1h-1zM9,17h1v1h-1zM11,17h1v1h-1zM13,17h1v1h-1zM15,17h1v1h-1zM17,17h1v1h-1zM20,17h2v1h-2zM23,17h1v1h-1zM25,17h3v1h-3zM0,18h1v1h-1zM2,18h1v1h-1zM5,18h2v1h-2zM10,18h3v1h-3zM15,18h3v1h-3zM20,18h2v1h-2zM23,18h1v1h-1zM26,18h1v1h-1zM2,19h1v1h-1zM4,19h2v1h-2zM8,19h5v1h-5zM16,19h3v1h-3zM20,19h1v1h-1zM26,19h1v1h-1zM1,20h1v1h-1zM6,20h1v1h-1zM9,20h1v1h-1zM12,20h2v1h-2zM16,20h3v1h-3zM20,20h7v1h-7zM10,21h1v1h-1zM13,21h2v1h-2zM16,21h1v1h-1zM20,21h1v1h-1zM24,21h5v1h-5zM0,22h7v1h-7zM8,22h1v1h-1zM11,22h3v1h-3zM16,22h2v1h-2zM19,22h2v1h-2zM22,22h1v1h-1zM24,22h2v1h-2zM27,22h1v1h-1zM0,23h1v1h-1zM6,23h1v1h-1zM8,23h1v1h-1zM10,23h2v1h-2zM16,23h1v1h-1zM20,23h1v1h-1zM24,23h2v1h-2zM27,23h1v1h-1zM0,24h1v1h-1zM2,24h3v1h-3zM6,24h1v1h-1zM9,24h3v1h-3zM14,24h1v1h-1zM17,24h1v1h-1zM20,24h5v1h-5zM26,24h2v1h-2zM0,25h1v1h-1zM2,25h3v1h-3zM6,25h1v1h-1zM8,25h1v1h-1zM10,25h1v1h-1zM12,25h1v1h-1zM14,25h4v1h-4zM21,25h1v1h-1zM24,25h2v1h-2zM28,25h1v1h-1zM0,26h1v1h-1zM2,26h3v1h-3zM6,26h1v1h-1zM8,26h4v1h-4zM13,26h2v1h-2zM16,26h1v1h-1zM19,26h1v1h-1zM23,26h1v1h-1zM26,26h1v1h-1zM28,26h1v1h-1zM0,27h1v1h-1zM6,27h1v1h-1zM12,27h5v1h-5zM19,27h2v1h-2zM23,27h1v1h-1zM25,27h1v1h-1zM27,27h1v1h-1zM0,28h7v1h-7zM8,28h1v1h-1zM10,28h1v1h-1zM13,28h2v1h-2zM16,28h1v1h-1zM18,28h4v1h-4zM25,28h1v1h-1zM27,28h1v1h-1z"/></svg>';
+const QR_NHS = '<svg viewBox="-4 -4 37 37" shape-rendering="crispEdges" aria-hidden="true"><rect x="-4" y="-4" width="37" height="37" fill="#fff"/><path fill="#0e2a47" d="M0,0h7v1h-7zM9,0h1v1h-1zM11,0h2v1h-2zM14,0h1v1h-1zM16,0h1v1h-1zM18,0h3v1h-3zM22,0h7v1h-7zM0,1h1v1h-1zM6,1h1v1h-1zM12,1h2v1h-2zM15,1h2v1h-2zM22,1h1v1h-1zM28,1h1v1h-1zM0,2h1v1h-1zM2,2h3v1h-3zM6,2h1v1h-1zM8,2h1v1h-1zM10,2h1v1h-1zM12,2h1v1h-1zM14,2h2v1h-2zM18,2h3v1h-3zM22,2h1v1h-1zM24,2h3v1h-3zM28,2h1v1h-1zM0,3h1v1h-1zM2,3h3v1h-3zM6,3h1v1h-1zM8,3h2v1h-2zM13,3h2v1h-2zM17,3h1v1h-1zM19,3h1v1h-1zM22,3h1v1h-1zM24,3h3v1h-3zM28,3h1v1h-1zM0,4h1v1h-1zM2,4h3v1h-3zM6,4h1v1h-1zM8,4h1v1h-1zM10,4h2v1h-2zM16,4h5v1h-5zM22,4h1v1h-1zM24,4h3v1h-3zM28,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h2v1h-2zM14,5h2v1h-2zM18,5h1v1h-1zM20,5h1v1h-1zM22,5h1v1h-1zM28,5h1v1h-1zM0,6h7v1h-7zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h1v1h-1zM20,6h1v1h-1zM22,6h7v1h-7zM8,7h1v1h-1zM11,7h1v1h-1zM14,7h3v1h-3zM19,7h2v1h-2zM0,8h1v1h-1zM2,8h5v1h-5zM13,8h3v1h-3zM17,8h1v1h-1zM19,8h1v1h-1zM22,8h5v1h-5zM0,9h1v1h-1zM10,9h3v1h-3zM16,9h1v1h-1zM19,9h6v1h-6zM28,9h1v1h-1zM0,10h2v1h-2zM4,10h1v1h-1zM6,10h1v1h-1zM8,10h1v1h-1zM12,10h1v1h-1zM15,10h2v1h-2zM20,10h1v1h-1zM22,10h1v1h-1zM0,11h3v1h-3zM7,11h1v1h-1zM9,11h3v1h-3zM14,11h3v1h-3zM18,11h2v1h-2zM21,11h3v1h-3zM25,11h1v1h-1zM27,11h1v1h-1zM3,12h1v1h-1zM6,12h2v1h-2zM10,12h2v1h-2zM13,12h2v1h-2zM17,12h1v1h-1zM25,12h2v1h-2zM1,13h1v1h-1zM5,13h1v1h-1zM7,13h1v1h-1zM9,13h1v1h-1zM14,13h1v1h-1zM17,13h6v1h-6zM24,13h1v1h-1zM28,13h1v1h-1zM0,14h1v1h-1zM2,14h2v1h-2zM5,14h2v1h-2zM9,14h5v1h-5zM15,14h2v1h-2zM18,14h1v1h-1zM20,14h4v1h-4zM25,14h2v1h-2zM1,15h2v1h-2zM8,15h1v1h-1zM10,15h3v1h-3zM14,15h3v1h-3zM19,15h3v1h-3zM23,15h2v1h-2zM27,15h1v1h-1zM3,16h4v1h-4zM9,16h1v1h-1zM11,16h4v1h-4zM17,16h1v1h-1zM19,16h1v1h-1zM23,16h1v1h-1zM25,16h2v1h-2zM0,17h2v1h-2zM3,17h2v1h-2zM8,17h2v1h-2zM11,17h1v1h-1zM16,17h4v1h-4zM22,17h3v1h-3zM26,17h1v1h-1zM28,17h1v1h-1zM0,18h1v1h-1zM2,18h5v1h-5zM8,18h1v1h-1zM11,18h2v1h-2zM14,18h4v1h-4zM20,18h2v1h-2zM23,18h1v1h-1zM26,18h1v1h-1zM0,19h1v1h-1zM4,19h1v1h-1zM7,19h2v1h-2zM12,19h1v1h-1zM14,19h3v1h-3zM19,19h1v1h-1zM22,19h3v1h-3zM27,19h1v1h-1zM0,20h1v1h-1zM4,20h3v1h-3zM9,20h2v1h-2zM13,20h1v1h-1zM15,20h3v1h-3zM19,20h6v1h-6zM26,20h3v1h-3zM9,21h1v1h-1zM11,21h3v1h-3zM16,21h3v1h-3zM20,21h1v1h-1zM24,21h5v1h-5zM0,22h7v1h-7zM9,22h9v1h-9zM19,22h2v1h-2zM22,22h1v1h-1zM24,22h3v1h-3zM0,23h1v1h-1zM6,23h1v1h-1zM8,23h1v1h-1zM10,23h1v1h-1zM14,23h1v1h-1zM16,23h1v1h-1zM18,23h3v1h-3zM24,23h1v1h-1zM27,23h2v1h-2zM0,24h1v1h-1zM2,24h3v1h-3zM6,24h1v1h-1zM8,24h1v1h-1zM10,24h3v1h-3zM15,24h1v1h-1zM17,24h1v1h-1zM20,24h5v1h-5zM26,24h3v1h-3zM0,25h1v1h-1zM2,25h3v1h-3zM6,25h1v1h-1zM8,25h1v1h-1zM10,25h1v1h-1zM12,25h1v1h-1zM16,25h1v1h-1zM19,25h1v1h-1zM21,25h1v1h-1zM23,25h1v1h-1zM25,25h4v1h-4zM0,26h1v1h-1zM2,26h3v1h-3zM6,26h1v1h-1zM8,26h1v1h-1zM10,26h10v1h-10zM21,26h7v1h-7zM0,27h1v1h-1zM6,27h1v1h-1zM9,27h1v1h-1zM12,27h1v1h-1zM16,27h1v1h-1zM19,27h2v1h-2zM22,27h2v1h-2zM25,27h1v1h-1zM27,27h1v1h-1zM0,28h7v1h-7zM8,28h1v1h-1zM11,28h3v1h-3zM17,28h3v1h-3zM21,28h6v1h-6z"/></svg>';
+
+function openPrint(){ closePicker(); buildPaper(); $('#poNote').hidden = !framed; overlay.hidden = false; document.body.classList.add('modal-open'); overlay.scrollTop = 0; $('#poPrint').focus(); }
+function closePrint(){ overlay.hidden = true; document.body.classList.remove('modal-open'); $('#printBtn').focus(); }
+$('#printBtn').addEventListener('click', openPrint);
+$('#poClose').addEventListener('click', closePrint);
+$('.po-opts').addEventListener('change', buildPaper);
+$('#poPrint').addEventListener('click', () => {
+  try { window.print(); } catch (e) {}
+  if (framed) toast('Printing is blocked here. Open the HTML file on your computer to print.');
+});
+let autoOpened = false;
+window.addEventListener('beforeprint', () => { if (overlay.hidden){ buildPaper(); overlay.hidden = false; autoOpened = true; } });
+window.addEventListener('afterprint', () => { if (autoOpened){ overlay.hidden = true; autoOpened = false; } });
+
+const privOverlay = $('#privacyOverlay'); let privReturn = null;
+function openPrivacy(btn){ privReturn = btn; privOverlay.hidden = false; document.body.classList.add('modal-open'); $('#closePrivacyBtn').focus(); }
+function closePrivacy(){ privOverlay.hidden = true; if (overlay.hidden) document.body.classList.remove('modal-open'); if (privReturn) privReturn.focus(); }
+$('#openPrivacyTop').addEventListener('click', e => openPrivacy(e.currentTarget));
+$('#openPrivacyFoot').addEventListener('click', e => openPrivacy(e.currentTarget));
+$('#closePrivacyBtn').addEventListener('click', closePrivacy);
+$('#privOkBtn').addEventListener('click', closePrivacy);
+privOverlay.addEventListener('click', e => { if (e.target === privOverlay) closePrivacy(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !privOverlay.hidden) closePrivacy(); });
+
+/* ---------- boot ---------- */
+buildChart(); updateScores(); setTool('P');
+renderMap();
+updateBsp();
+showTab((location.hash || '').slice(1) || 'score');
+})();
+</script>
+</body>
+</html>
